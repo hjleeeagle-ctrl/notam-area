@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
 <style>
 :root {
   --bg:#080c12; --panel:#0c1219; --panel2:#0a1018; --border:#1a2a3a;
@@ -94,6 +96,13 @@ button{flex:1;padding:8px 6px;border-radius:3px;font-family:var(--cond);font-siz
 .pop-item{border-left:6px solid;padding:4px 0 4px 10px;margin-bottom:12px;color:#000;}
 .pop-item b{font:700 12px var(--mono);}
 .pop-item pre{white-space:pre-wrap;word-break:break-word;font:11px/1.5 var(--mono);margin-top:4px;}
+.pdfdrop{display:flex;align-items:center;gap:10px;border:1px dashed #2a4a6a;border-radius:3px;padding:8px;font-size:11px;color:#5a7a9a;}
+.pdfdrop.over{border-color:var(--accent);background:rgba(0,200,255,.06);}
+#rawpop{position:fixed;top:72px;right:16px;width:min(520px,calc(100vw - 440px));max-height:calc(100vh - 110px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--cs,var(--accent));border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:3000;}
+#rawpop .rp-hd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);font:700 13px var(--cond);letter-spacing:1px;color:var(--cs,var(--accent));}
+#rawpop .rp-x{margin-left:auto;cursor:pointer;color:var(--text-dim);padding:0 4px;font-size:16px;line-height:1;}
+#rawpop .rp-x:hover{color:var(--text);}
+#rawpop pre{margin:0;padding:10px 12px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:11px/1.6 var(--mono);color:var(--text);}
 /* map */
 .map-wrap{flex:1;position:relative;}
 #map{width:100%;height:100%;}
@@ -122,6 +131,16 @@ button{flex:1;padding:8px 6px;border-radius:3px;font-family:var(--cond);font-siz
 <div class="body">
   <div class="sidebar">
     <div class="sidebar-scroll">
+      <div>
+        <div class="lbl">Package PDF <span class="sub">— CFP + NOTAM Package 3 자동 입력</span></div>
+        <div class="pdfdrop" id="pdfdrop">
+          <input type="file" id="pdf-in" accept=".pdf,application/pdf" style="display:none">
+          <button class="bp" style="flex:none" onclick="document.getElementById('pdf-in').click()">📄 PDF 열기</button>
+          <span id="pdf-name">또는 PDF를 여기로 드래그</span>
+        </div>
+      </div>
+      <div id="pst" class="status"><div class="dot blink"></div>PACKAGE PDF를 열면 CFP와 NOTAM이 자동 입력됩니다</div>
+
       <div>
         <div class="lbl">NOTAM Raw Input <span class="sub">— 원문 붙여넣기</span></div>
         <textarea id="ni" class="ta-notam" placeholder="하나 또는 여러 NOTAM을 붙여넣으세요.
@@ -173,6 +192,18 @@ button{flex:1;padding:8px 6px;border-radius:3px;font-family:var(--cond);font-siz
         <div class="fdt">
           <span class="hint">UTC 기준 · 수동 수정 후 적용 클릭</span>
         </div>
+        <div class="fdt" style="margin-top:4px;border-top:1px solid var(--border);padding-top:6px;">
+          <label>DEP</label><input id="ap-dep" style="flex:0 0 56px;text-transform:uppercase;" maxlength="4" placeholder="ICAO" oninput="onApIcao('dep')">
+          <input id="ap-dep-ll" placeholder="37.5583,126.7906 또는 N37 33.5 E126 47.3">
+        </div>
+        <div class="fdt">
+          <label>ARR</label><input id="ap-arr" style="flex:0 0 56px;text-transform:uppercase;" maxlength="4" placeholder="ICAO" oninput="onApIcao('arr')">
+          <input id="ap-arr-ll" placeholder="34.4273,135.2440 또는 N34 25.6 E135 14.6">
+        </div>
+        <div class="fdt"><span class="hint">공항 좌표는 내장 테이블(ARP 기준)에서 자동 입력 · 없는 공항은 직접 입력</span></div>
+        <div class="btn-row">
+          <button class="bg" onclick="applyAirports()">✓ 공항 적용</button>
+        </div>
         <div class="btn-row">
           <button class="bg" onclick="applyManualTime()">✓ 시간 적용</button>
           <button class="bs" onclick="clearFlightTime()">✕ 시간 초기화</button>
@@ -189,6 +220,7 @@ button{flex:1;padding:8px 6px;border-radius:3px;font-family:var(--cond);font-siz
   </div>
   <div class="map-wrap">
     <div id="map"></div>
+    <div id="rawpop"><div class="rp-hd"><span class="rp-t"></span><span class="rp-x" onclick="hideRaw()" title="닫기 (ESC)">✕</span></div><pre></pre></div>
     <div class="layer-toggle">
       <button class="lbtn on" id="bt-st" onclick="setTile('st')">STREET</button>
       <button class="lbtn" id="bt-sa" onclick="setTile('sa')">SATELLITE</button>
@@ -338,7 +370,7 @@ function parseNotam(text){
     /(?:[NS]\s*\d(?:[\d.\s]{3,20})[EW]\s*\d(?:[\d.\s]{4,20})|\d(?:[\d.\s]{3,20})[NS]\s*\d(?:[\d.\s]{4,20})[EW])/gi,
     token => token.replace(/\s+/g, '')
   );
-  const n={raw:text,coords:[],flBot:null,flTop:null,eff:null,effStart:null,effEnd:null,id:null,type:'UNKNOWN',radNm:null,buf:null,desc:''};
+  const n={raw:text,coords:[],flBot:null,flTop:null,eff:null,effStart:null,effEnd:null,id:null,type:'UNKNOWN',radNm:null,buf:null,desc:'',circles:[]};
 
   // NOTAM id: "RKRR D1052/26" or "RKRR COAD01/26" (series letters can be 1-4 chars)
   const idm=text.match(/RK[A-Z]{2}\s+[A-Z]{1,4}\d+\/\d+/i);
@@ -373,6 +405,27 @@ function parseNotam(text){
     }
   }
 
+  // "A CIRCLE RADIUS 2NM CENTERED ON 373507N1265834E" — 한 NOTAM에 여러 개 가능
+  const NUM='(\\d+(?:\\.\\d+)?)';
+  const cSeen=new Set();
+  const addCircle=(rad,unit,tok,idx)=>{
+    const d=parseDMS(tok); if(!d)return;
+    const nm=Math.round((/KM/i.test(unit)?rad/1.852:rad)*100)/100;
+    const k=tok+'|'+nm; if(cSeen.has(k))return; cSeen.add(k);
+    const pre=text.slice(Math.max(0,idx-50),idx);
+    const lm=pre.match(/(?:^|\n)\s*\d+\.\s*([^:\n]{2,30}?)\s*:\s*(?:A\s+)?(?:CIRCLE\s+)?$/i);
+    n.circles.push({lat:d.lat,lon:d.lon,nm,idx,label:lm?lm[1].trim():'',d});
+  };
+  const reA=new RegExp('RADIUS\\s+'+NUM+'\\s*(NM|KM)\\s*(?:CENT(?:ERED|RED)\\s+(?:ON|AT)|OF|AT|FROM)?\\s*('+COORD_TOKEN+')','gi');
+  const reB=new RegExp('CENT(?:ERED|RED)\\s+(?:ON|AT)\\s*('+COORD_TOKEN+')[\\s,;]*(?:WITH\\s+)?RADIUS\\s+'+NUM+'\\s*(NM|KM)','gi');
+  for(const m of text.matchAll(reA))addCircle(parseFloat(m[1]),m[2],m[3],m.index);
+  for(const m of text.matchAll(reB))addCircle(parseFloat(m[2]),m[3],m[1],m.index);
+  n.circles.sort((a,b)=>a.idx-b.idx);
+  if(n.circles.length===1){ // 원 1개: 기준선 등 다른 좌표가 있어도 중심 좌표만 사용
+    const c=n.circles[0];
+    n.coords=[{...c.d,idx:1}]; n.radNm=c.nm;
+  }
+
   const em=text.match(/E\)\s*([\s\S]+?)(?=\nF\)|\nG\)|\nD\)|$)/i);
   if(em)n.desc=em[1].replace(/\s+/g,' ').trim().slice(0,150);
 
@@ -389,6 +442,70 @@ function parseNotam(text){
   }
 
   return n;
+}
+
+// 원 NOTAM: 원마다 별도 항목으로 분리 + 제외 구역(EXCLUDING 다른 원 / 기준선 N·S·E·W측 제외) 반영
+function parseNotamExpand(b){
+  const n=parseNotam(b);
+  const cs=n.circles;
+  if(!cs.length)return[n];
+  return cs.map((c,k)=>{
+    const kid={...n,coords:[{...c.d,idx:1}],radNm:c.nm,buf:null,type:'CIRCLE',circles:[c]};
+    if(cs.length>1)kid.id=`${n.id||'NOTAM'} [${k+1}/${cs.length}${c.label?' '+c.label:''}]`;
+    applyExclusions(kid,n,c,cs[k+1]);
+    return kid;
+  });
+}
+function applyExclusions(kid,n,c,next){
+  if(!window.polygonClipping)return; // 라이브러리 없으면 단순 원으로 표시
+  const text=n.raw, seg=text.slice(c.idx,next?next.idx:undefined);
+  const norm=t=>(t||'').toUpperCase().replace(/\s+/g,' ').trim();
+  const ring=pts=>pts.slice(0,-1).map(q=>[q[1],q[0]]); // [lat,lon] 닫힌 링 → [lon,lat]
+  let geom=[[ring(circlePts(c.lat,c.lon,c.nm))]];
+  const notes=[];
+  // (1) "EXCLUDING P73-A SEOUL" — 같은 NOTAM의 다른 원을 제외
+  for(const m of seg.matchAll(/EXCLUDING\s+([^\n.:;]+)/gi)){
+    const t=norm(m[1]);
+    const o=n.circles.find(x=>x!==c&&x.label&&(norm(x.label)===t||t.startsWith(norm(x.label))));
+    if(o){geom=polygonClipping.difference(geom,[[ring(circlePts(o.lat,o.lon,o.nm))]]);notes.push(o.label+' 원');}
+  }
+  // (2) "SOUTH OF THE REFERENCE LINE EXCLUDED" + 하이픈으로 이은 기준선 좌표
+  const dm=text.match(/(NORTH|SOUTH|EAST|WEST)(?:ERN)?\s+(?:SIDE\s+)?OF\s+(?:THE\s+)?REFERENCE\s+LINE/i);
+  const ri=text.search(/REFERENCE\s+LINE/i);
+  if(dm&&ri>=0){
+    const zm=text.match(/EXCLUSION\s+ZONE\s+OF\s+(?:THE\s+)?([^\n]+)/i);
+    const target=zm?norm(zm[1]):null;
+    const applies=target?!!(c.label&&(norm(c.label)===target||target.startsWith(norm(c.label)))):n.circles.length===1;
+    const cre=new RegExp('(?:'+COORD_TOKEN+'\\s*-\\s*)+'+COORD_TOKEN,'gi');
+    cre.lastIndex=ri;
+    const cm=cre.exec(text);
+    if(applies&&cm){
+      const pts=[...cm[0].matchAll(new RegExp(COORD_TOKEN,'gi'))].map(q=>parseDMS(q[0])).filter(Boolean);
+      if(pts.length>=2){
+        const dir=dm[1].toUpperCase(), horiz=dir==='NORTH'||dir==='SOUTH';
+        const far=c.nm/60+1, E=0.5;
+        let region;
+        if(horiz){
+          const P=pts.map(q=>[q.lon,q.lat]).sort((a,b)=>a[0]-b[0]);
+          const fl=dir==='SOUTH'?c.lat-far:c.lat+far;
+          const a=P[0],z=P[P.length-1];
+          region=[[a[0]-E,a[1]],...P,[z[0]+E,z[1]],[z[0]+E,fl],[a[0]-E,fl]];
+        }else{
+          const P=pts.map(q=>[q.lon,q.lat]).sort((a,b)=>a[1]-b[1]);
+          const fo=dir==='EAST'?c.lon+far:c.lon-far;
+          const a=P[0],z=P[P.length-1];
+          region=[[a[0],a[1]-E],...P,[z[0],z[1]+E],[fo,z[1]+E],[fo,a[1]-E]];
+        }
+        geom=polygonClipping.difference(geom,[region]);
+        kid.refLine=pts.map(q=>[q.lat,q.lon]);
+        notes.push({NORTH:'북',SOUTH:'남',EAST:'동',WEST:'서'}[dir]+'쪽 기준선 이하');
+      }
+    }
+  }
+  if(notes.length){
+    kid.exclNote=notes.join(' · ');
+    if(geom.length)kid.geom=geom; // [polygon[ring[[lon,lat]]]] — 구멍(hole) 포함
+  }
 }
 
 // ── FLIGHT ROUTE PARSER (Dispatch Release / CFP) ──────────────────────────────
@@ -408,8 +525,13 @@ function parseDispatch(text){
   if(flm)flight=flm[1];
 
   // Dep/Arr: RKSS/RJBB  (FLIGHT RELEASE ... RKSS/RJBB ON)
-  const rrm=text.match(/\b(RK[A-Z]{2}|Z[A-Z]{3}|RJ[A-Z]{2}|Z[A-Z]{3})\s*\/\s*(RK[A-Z]{2}|RJ[A-Z]{2}|Z[A-Z]{3})\b/i);
-  if(rrm){dep=rrm[1];arr=rrm[2];}
+  let rrm=text.match(/FLIGHT\s+RELEASE\s+\S+\s+([A-Z]{4})\s*\/\s*([A-Z]{4})\b/i);
+  if(!rrm)rrm=text.match(/\b(RK[A-Z]{2}|RJ[A-Z]{2}|RC[A-Z]{2}|Z[A-Z]{3})\s*\/\s*(RK[A-Z]{2}|RJ[A-Z]{2}|RC[A-Z]{2}|Z[A-Z]{3})\b/i);
+  if(rrm){dep=rrm[1].toUpperCase();arr=rrm[2].toUpperCase();}
+  if(!dep){ // FPL: -RKSS0025 ... -RJBB0116
+    const f=[...text.matchAll(/^-([A-Z]{4})\d{4}/gm)];
+    if(f.length>=2){dep=f[0][1];arr=f[1][1];}
+  }
 
   // ETD / ETA: "ETD RKSS 0025Z ETA RJBB 0141Z"  or  "ETD 0025Z"
   const etdm=text.match(/ETD\s+(?:[A-Z]{4}\s+)?(\d{3,4})Z/i);
@@ -571,6 +693,16 @@ function pointInPolygon(pt,poly){
   return inside;
 }
 
+// geom(구멍 있는 도형)이면 모든 링, 아니면 기본 외곽선 1개
+function notamRings(n){
+  if(n.geom)return n.geom.flatMap(pg=>pg.map(r=>r.map(([lon,lat])=>[lat,lon])));
+  const p=notamPolygon(n);
+  return p.length?[p]:[];
+}
+function pointInRings(pt,rings){ // even-odd: 구멍 안은 제외
+  let k=0; rings.forEach(r=>{ if(pointInPolygon(pt,r))k++; });
+  return k%2===1;
+}
 function notamPolygon(n){
   if(n.type==='CIRCLE'){const c=n.coords[0];return circlePts(c.lat,c.lon,n.radNm);}
   if(n.type==='CORRIDOR'){return corridorPts(n.coords,n.buf||5);}
@@ -597,6 +729,7 @@ function sampleRoute(wps,perSeg){
 function routeIntersectsNotam(route,n){
   if(!route.length||!n.coords.length)return false;
   const samples=sampleRoute(route);
+  if(n.geom){const rings=notamRings(n); for(const s of samples){ if(pointInRings(s,rings)) return true; } return false;}
   if(n.type==='CIRCLE'){
     const c=n.coords[0];
     for(const s of samples){ if(haversineNM(s,c) <= n.radNm) return true; }
@@ -635,11 +768,13 @@ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 // 화면 좌표 기준 판정: 구역 내부이거나 경계선에서 6px 이내
 function hitNotam(n,latlng){
   const p=map.latLngToLayerPoint(latlng);
-  const v=notamPolygon(n).map(c=>map.latLngToLayerPoint(c));
   let inside=false;
-  for(let i=0,j=v.length-1;i<v.length;j=i++){
-    if(L.LineUtil.pointToSegmentDistance(p,v[i],v[j])<=6)return true;
-    if((v[i].y>p.y)!==(v[j].y>p.y) && p.x<(v[j].x-v[i].x)*(p.y-v[i].y)/(v[j].y-v[i].y)+v[i].x)inside=!inside;
+  for(const ring of notamRings(n)){
+    const v=ring.map(c=>map.latLngToLayerPoint(c));
+    for(let i=0,j=v.length-1;i<v.length;j=i++){
+      if(L.LineUtil.pointToSegmentDistance(p,v[i],v[j])<=6)return true;
+      if((v[i].y>p.y)!==(v[j].y>p.y) && p.x<(v[j].x-v[i].x)*(p.y-v[i].y)/(v[j].y-v[i].y)+v[i].x)inside=!inside;
+    }
   }
   return inside;
 }
@@ -695,7 +830,7 @@ function toggleVis(ev,i){
   else{hidden.add(i); if(blinkIdx===i)blinkIdx=null;}
   render(false);
 }
-function resetView(){stopBlink();hidden.clear();blinkIdx=null;}
+function resetView(){hideRaw();stopBlink();hidden.clear();blinkIdx=null;}
 
 function addWpMarkers(coords,stroke){
   coords.forEach((c,j)=>{
@@ -721,10 +856,11 @@ function drawNotam(n,col,i,hl){
   // ── CIRCLE ──
   if(n.type==='CIRCLE'){
     const c=n.coords[0];
-    const pts=circlePts(c.lat,c.lon,n.radNm);
+    const pts=n.geom?n.geom.map(pg=>pg.map(r=>r.map(([lon,lat])=>[lat,lon]))):circlePts(c.lat,c.lon,n.radNm);
     const poly=L.polygon(pts,polyOpts);
     poly.bindTooltip(tt,{sticky:true,className:'dtt'});
     addL(poly);
+    if(n.refLine)addL(L.polyline(n.refLine,{color:stroke,weight:2.5,dashArray:'2 5',opacity:.95,interactive:false}));
     const cm=L.circleMarker([c.lat,c.lon],{radius:5,color:stroke,fillColor:stroke,fillOpacity:.95,weight:2});
     cm.bindTooltip(`<b style="color:${stroke}">CENTER</b> ${c.raw}<br>${c.dms||''}<br>`+
       `<span style="color:#607080;">${c.lat.toFixed(5)}°N &nbsp;${c.lon.toFixed(5)}°E</span>`,{className:'dtt'});
@@ -762,9 +898,9 @@ function drawNotam(n,col,i,hl){
 
   // ── OVERLAY: route-overlap warning ring ──
   if(hl&&hl.x){
-    const poly=notamPolygon(n);
-    if(poly.length>=3){
-      const ring=L.polyline(poly,{color:'#ff4040',weight:4,opacity:.95,dashArray:'5 4',className:'blink',interactive:false,isRing:true});
+    const rings=notamRings(n);
+    if(rings.length&&rings[0].length>=3){
+      const ring=L.polyline(rings,{color:'#ff4040',weight:4,opacity:.95,dashArray:'5 4',className:'blink',interactive:false,isRing:true});
       addL(ring);
     }
   }
@@ -815,6 +951,80 @@ let pNotams=[];
 let pRoute=[];      // [{name,lat,lon}]
 let pRouteInfo={};  // {flight,dep,arr}
 let pFlight=null;   // {start:Date,end:Date}
+let pBase=[], pDep=null, pArr=null;   // CFP 웨이포인트 / 출발·도착 공항
+
+// 공항 기준점(ARP) 근사 좌표 — 운항 전 확인용 참고값. 없는 공항은 사이드바에서 직접 입력.
+const AIRPORTS={
+  RKSS:[37.5583,126.7906],RKSI:[37.4692,126.4505],RKPC:[33.5113,126.4930],RKPK:[35.1795,128.9382],
+  RKTU:[36.7166,127.4991],RKTN:[35.8941,128.6589],RKJJ:[35.1264,126.8089],RKNY:[38.0613,128.6689],
+  RKPU:[35.5935,129.3518],RKJB:[34.9914,126.3828],RKPS:[35.0886,128.0704],RKTH:[35.9879,129.4205],
+  RKJY:[34.8423,127.6170],RKNW:[37.4381,127.9604],RKJK:[35.9038,126.6159],
+  RJBB:[34.4273,135.2440],RJOO:[34.7855,135.4382],RJBE:[34.6328,135.2239],RJAA:[35.7647,140.3864],
+  RJTT:[35.5494,139.7798],RJGG:[34.8584,136.8054],RJNA:[35.2550,136.9240],RJFF:[33.5859,130.4508],
+  RJFU:[32.9169,129.9136],RJFT:[32.8373,130.8551],RJFK:[31.8034,130.7194],RJFO:[33.4794,131.7372],
+  RJFM:[31.8772,131.4486],RJCC:[42.7752,141.6923],RJSN:[37.9559,139.1206],RJNK:[36.3946,136.4065],
+  RJOA:[34.4361,132.9194],RJOM:[33.8272,132.6997],RJOT:[34.2142,134.0156],RJOK:[33.5461,133.6694],
+  RJOH:[35.4922,133.2361],RJSS:[38.1397,140.9170],RJNS:[34.7961,138.1877],ROAH:[26.1958,127.6459],
+  RCTP:[25.0777,121.2328],RCSS:[25.0694,121.5525],RCKH:[22.5771,120.3500],RCMQ:[24.2647,120.6208],
+  RCNN:[22.9500,120.2060],ZSPD:[31.1434,121.8053],ZSSS:[31.1979,121.3363],VHHH:[22.3080,113.9185],
+  RPLL:[14.5086,121.0194]
+};
+function resolveAp(icao){
+  const k=(icao||'').toUpperCase(), a=AIRPORTS[k];
+  return a?{icao:k,lat:a[0],lon:a[1]}:null;
+}
+// CFP 웨이포인트 앞뒤에 출발/도착 공항을 붙여 pRoute 구성 (이미 공항 지점이 있으면 중복 추가 안 함)
+function buildRoute(){
+  const r=pBase.slice();
+  const same=(w,ap)=>w.name===ap.icao||haversineNM(w,ap)<3;
+  if(pDep&&!(r.length&&same(r[0],pDep)))r.unshift({name:pDep.icao,lat:pDep.lat,lon:pDep.lon,airport:true});
+  if(pArr&&!(r.length&&same(r[r.length-1],pArr)))r.push({name:pArr.icao,lat:pArr.lat,lon:pArr.lon,airport:true});
+  pRoute=r;
+}
+// "37.5583,126.7906" / "N37 33.5 E126 47.3" / "373330N1264702E"
+function parseLL(str){
+  str=(str||'').trim();
+  let m=str.match(/^([NS])\s*(\d{1,2})\s+(\d{1,2}(?:\.\d+)?)\s*([EW])\s*(\d{1,3})\s+(\d{1,2}(?:\.\d+)?)$/i);
+  if(m)return{lat:(+m[2]+ +m[3]/60)*(m[1].toUpperCase()==='S'?-1:1),lon:(+m[5]+ +m[6]/60)*(m[4].toUpperCase()==='W'?-1:1)};
+  m=str.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);
+  if(m)return{lat:+m[1],lon:+m[2]};
+  const d=parseDMS(str.replace(/\s+/g,''));
+  return d?{lat:d.lat,lon:d.lon}:null;
+}
+const apLL=a=>a?`${a.lat.toFixed(4)},${a.lon.toFixed(4)}`:'';
+function fillAirportFields(){
+  const {dep,arr}=pRouteInfo;
+  document.getElementById('ap-dep').value=dep||'';
+  document.getElementById('ap-arr').value=arr||'';
+  const last=pBase[pBase.length-1], first=pBase[0];
+  document.getElementById('ap-dep-ll').value=apLL(pDep)||(first&&first.name===dep?apLL(first):'');
+  document.getElementById('ap-arr-ll').value=apLL(pArr)||(last&&last.name===arr?apLL(last):'');
+}
+function onApIcao(k){
+  const a=resolveAp(document.getElementById('ap-'+k).value);
+  document.getElementById('ap-'+k+'-ll').value=apLL(a);
+}
+function applyAirports(){
+  const out={};
+  for(const k of ['dep','arr']){
+    const icao=document.getElementById('ap-'+k).value.trim().toUpperCase();
+    const ll=document.getElementById('ap-'+k+'-ll').value.trim();
+    out[k]=null;
+    if(!icao&&!ll)continue;
+    if(!icao){setFSt('err',(k==='dep'?'출발':'도착')+' 공항 ICAO를 입력하세요');return;}
+    const p=ll?parseLL(ll):resolveAp(icao);
+    if(!p){setFSt('err',`${icao} 좌표 ${ll?'형식 오류':'없음 — 직접 입력하세요'}`);return;}
+    out[k]={icao,lat:p.lat,lon:p.lon};
+  }
+  pDep=out.dep;pArr=out.arr;
+  pRouteInfo.dep=pDep?pDep.icao:pRouteInfo.dep;pRouteInfo.arr=pArr?pArr.icao:pRouteInfo.arr;
+  document.getElementById('ff-route').textContent=`${pRouteInfo.dep||'—'} → ${pRouteInfo.arr||'—'}`;
+  buildRoute();
+  document.getElementById('ff-wp').textContent=`${pRoute.length} pts`;
+  render(true);
+  setFSt('ok',`공항 적용 — ${pRoute[0]?pRoute[0].name:'?'} → ${pRoute.length?pRoute[pRoute.length-1].name:'?'} (${pRoute.length} pts)`);
+  updateHighlightStatus();
+}
 
 function hlClass(hl){
   if(!hl)return '';
@@ -845,7 +1055,7 @@ function renderCards(notams,hlMap){
     const coordsHtml=n.coords.slice(0,5).map(c=>`<div class="cpip"><b>WP${c.idx}</b>${c.raw}<span style="margin-left:auto;color:#2a5a72;">${c.dms||c.lat.toFixed(3)+'°N '+c.lon.toFixed(3)+'°E'}</span></div>`).join('');
     const more=n.coords.length>5?`<div class="cpip" style="color:#2a4a62;">+${n.coords.length-5} more…</div>`:'';
     const cls=hlClass(hl);
-    return`<div class="notam-card ${cls}${hidden.has(i)?' off':''}${blinkIdx===i?' active':''}" id="card-${i}" style="--cs:${col.stroke};${!hasGeo?'opacity:.5;pointer-events:none;':''}" onclick="focusN(${i})">
+    return`<div class="notam-card ${cls}${hidden.has(i)?' off':''}${(blinkIdx===i||rawIdx===i)?' active':''}" id="card-${i}" style="--cs:${col.stroke};${!hasGeo?'opacity:.6;':''}" onclick="focusN(${i})">
       <div class="card-hd">
         <div class="card-sw"></div>
         <span class="card-id">${n.id||'NOTAM #'+(i+1)}</span>
@@ -857,6 +1067,7 @@ function renderCards(notams,hlMap){
         ${n.eff?`<div class="cr"><span class="ck">유효기간</span><span class="cv" style="font-size:9px;">${n.eff}</span></div>`:''}
         ${n.flBot||n.flTop?`<div class="cr"><span class="ck">고도</span><span class="cv cw">${[n.flBot,n.flTop].filter(Boolean).join(' – ')}</span></div>`:''}
         ${n.type==='CIRCLE'&&n.radNm?`<div class="cr"><span class="ck">반경</span><span class="cv">${n.radNm} NM</span></div>`:''}
+        ${n.exclNote?`<div class="cr"><span class="ck">제외</span><span class="cv">${esc(n.exclNote)}</span></div>`:''}
         ${n.type==='CORRIDOR'&&n.buf?`<div class="cr"><span class="ck">완충</span><span class="cv">${n.buf} NM EITHER SIDE</span></div>`:''}
         ${n.desc?`<div class="cr"><span class="ck">내용</span><span class="cv" style="font-size:9px;color:#7a9aaa;">${n.desc.slice(0,100)}${n.desc.length>100?'…':''}</span></div>`:''}
         ${n.coords.length?`<div class="ccoords">${coordsHtml}${more}</div>`:''}
@@ -865,16 +1076,45 @@ function renderCards(notams,hlMap){
   }).join('');
 }
 
+let rawIdx=null;
+function showRaw(i){
+  const n=pNotams[i]; if(!n)return;
+  rawIdx=i;
+  const pop=document.getElementById('rawpop');
+  pop.style.setProperty('--cs',PAL[i%PAL.length].stroke);
+  pop.querySelector('.rp-t').textContent=n.id||'NOTAM #'+(i+1);
+  const pre=pop.querySelector('pre');
+  pre.textContent=n.raw; pre.scrollTop=0;
+  pop.style.display='flex';
+}
+function hideRaw(){
+  const el=rawIdx!==null&&document.getElementById('card-'+rawIdx);
+  if(el&&blinkIdx!==rawIdx)el.classList.remove('active');
+  rawIdx=null;
+  document.getElementById('rawpop').style.display='none';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideRaw();});
+
+// 카드 클릭: 원문 팝업 + (좌표 있으면) 지도 이동·깜박임. 같은 카드를 다시 누르면 둘 다 해제
 function focusN(i){
   const n=pNotams[i];
-  if(!n||!n.coords.length)return;
-  if(blinkIdx===i){ blinkIdx=null; stopBlink(); document.getElementById('card-'+i).classList.remove('active'); return; }
-  const wasHidden=hidden.delete(i);
-  blinkIdx=i;
-  if(wasHidden)render(false); else startBlink();
-  const lats=n.coords.map(c=>c.lat),lons=n.coords.map(c=>c.lon);
-  const pad=n.type==='CIRCLE'?(n.radNm||10)/60+0.3:0.5;
-  map.fitBounds([[Math.min(...lats)-pad,Math.min(...lons)-pad],[Math.max(...lats)+pad,Math.max(...lons)+pad]]);
+  if(!n)return;
+  const geo=n.coords.length>0;
+  if(rawIdx===i&&(!geo||blinkIdx===i)){
+    hideRaw();
+    if(blinkIdx===i){ blinkIdx=null; stopBlink(); }
+    const el=document.getElementById('card-'+i); if(el)el.classList.remove('active');
+    return;
+  }
+  showRaw(i);
+  if(geo&&blinkIdx!==i){
+    const wasHidden=hidden.delete(i);
+    blinkIdx=i;
+    if(wasHidden)render(false); else startBlink();
+    const lats=n.coords.map(c=>c.lat),lons=n.coords.map(c=>c.lon);
+    const pad=n.type==='CIRCLE'?(n.radNm||10)/60+0.3:0.5;
+    map.fitBounds([[Math.min(...lats)-pad,Math.min(...lons)-pad],[Math.max(...lats)+pad,Math.max(...lons)+pad]]);
+  }
   document.querySelectorAll('.notam-card').forEach((el,j)=>el.classList.toggle('active',j===i));
 }
 
@@ -935,7 +1175,7 @@ function gen(){
   const raw=document.getElementById('ni').value.trim();
   if(!raw){setSt('err','NOTAM 텍스트를 입력하세요');return;}
   const blocks=splitNotams(raw);
-  const notams=blocks.map(b=>parseNotam(b));
+  const notams=blocks.flatMap(parseNotamExpand);
   resetView();
   pNotams=notams;
   const geo=notams.filter(n=>n.type!=='UNKNOWN'&&n.coords.length);
@@ -973,8 +1213,10 @@ function genRoute(){
     setFSt('err','웨이포인트 좌표를 찾지 못함 (Dispatch/CFP 원문 필요)');
     return;
   }
-  pRoute=d.route;
+  pBase=d.route;
   pRouteInfo={flight:d.flight,dep:d.dep,arr:d.arr};
+  pDep=resolveAp(d.dep); pArr=resolveAp(d.arr);
+  buildRoute();
   // build flight time
   if(d.dof&&(d.etd||d.eta)){
     const start=buildFlightDate(d.dof,d.etd||'0000');
@@ -988,8 +1230,10 @@ function genRoute(){
   }
   // fill info box
   fillFlightBox(d);
+  fillAirportFields();
   render(true);
-  setFSt('ok',`${d.route.length} 웨이포인트 파싱 — ${d.dep||'?'}→${d.arr||'?'}${pFlight?' · 시간 추출됨':' · 시간 미추출'}`);
+  const miss=[d.dep&&!pDep&&!(pBase[0]&&pBase[0].name===d.dep)?d.dep:null,d.arr&&!pArr&&!(pBase[pBase.length-1]&&pBase[pBase.length-1].name===d.arr)?d.arr:null].filter(Boolean);
+  setFSt(miss.length?'warn':'ok',`${pRoute.length} 포인트 — ${d.dep||'?'}→${d.arr||'?'}${pFlight?' · 시간 추출됨':' · 시간 미추출'}${miss.length?' · '+miss.join(', ')+' 좌표 직접 입력 필요':''}`);
   updateHighlightStatus();
 }
 
@@ -998,7 +1242,7 @@ function fillFlightBox(d){
   box.style.display='flex';
   document.getElementById('ff-flight').textContent=d.flight||'—';
   document.getElementById('ff-route').textContent=`${d.dep||'—'} → ${d.arr||'—'}`;
-  document.getElementById('ff-wp').textContent=`${d.route.length} pts`;
+  document.getElementById('ff-wp').textContent=`${pRoute.length} pts`;
   const timeStr=pFlight?`${fmtDateUTC(pFlight.start)} → ${fmtDateUTC(pFlight.end)}`:(d.dof?'DOF '+d.dof+' (시간 미입력)':'미추출');
   const tEl=document.getElementById('ff-time');
   tEl.textContent=timeStr;
@@ -1052,7 +1296,8 @@ function clearFlightTime(){
 
 function clrRoute(){
   document.getElementById('fi').value='';
-  pRoute=[]; pRouteInfo={}; pFlight=null;
+  pRoute=[]; pBase=[]; pDep=pArr=null; pRouteInfo={}; pFlight=null;
+  ['ap-dep','ap-arr','ap-dep-ll','ap-arr-ll'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fbox').style.display='none';
   render(false);
   setFSt('','비행경로 텍스트를 입력하세요');
@@ -1063,6 +1308,98 @@ async function pasteFlt(){
   try{const t=await navigator.clipboard.readText();document.getElementById('fi').value=t;setFSt('warn','클립보드 내용 붙여넣기 완료');}
   catch{setFSt('err','클립보드 접근 실패 — Ctrl+V를 사용하세요');}
 }
+
+// ── PACKAGE PDF → CFP + NOTAM PACKAGE 3 ───────────────────────────────────────
+const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function setPSt(type,msg){const el=document.getElementById('pst');el.className='status '+(type||'');el.innerHTML=`<div class="dot ${type?'':'blink'}"></div>${msg}`;}
+
+async function ensurePdfJs(){
+  if(!window.pdfjsLib)throw new Error('pdf.js를 불러오지 못했습니다 (인터넷 연결 확인)');
+  if(!pdfjsLib.GlobalWorkerOptions.workerSrc){
+    try{ // file:// 에서도 동작하도록 worker를 Blob으로 로드
+      const t=await (await fetch(PDFJS_WORKER)).text();
+      pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
+    }catch{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;}
+  }
+}
+
+// 텍스트 조각을 y좌표로 줄 단위로 재구성
+async function pdfToText(file){
+  await ensurePdfJs();
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const out=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const tc=await (await pdf.getPage(p)).getTextContent();
+    const its=tc.items.filter(it=>it.str&&it.transform)
+      .map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0,h:Math.abs(it.height||it.transform[3]||10)}));
+    its.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const lines=[];
+    for(const it of its){
+      const L=lines[lines.length-1];
+      if(L&&Math.abs(L.y-it.y)<=Math.max(2,it.h*0.4))L.items.push(it);
+      else lines.push({y:it.y,items:[it]});
+    }
+    for(const L of lines){
+      L.items.sort((a,b)=>a.x-b.x);
+      let s='',prevEnd=null;
+      for(const it of L.items){
+        if(prevEnd!==null&&it.x-prevEnd>1&&!/\s$/.test(s)&&!/^\s/.test(it.s))s+=' ';
+        s+=it.s;prevEnd=it.x+it.w;
+      }
+      out.push(s.replace(/\s+$/,''));
+    }
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+// Package 3(FIR)의 머리글·섹션 제목·"1." 번호를 제거해 NOTAM 블록만 남김
+function cleanNotam(t){
+  const HDR=/KOREAN AIR NOTAM PACKAGE|PRINTED AT|^\s*\[(?:FIR|DEP|DEST|ALTN|ERA)\]|^\s*FIR:\s*[A-Z]{4}\s*$|^\s*[\u25A0-\u25FF\uE000-\uF8FF]/i;
+  const lines=t.split('\n').filter(l=>!HDR.test(l))
+    .map(l=>l.replace(/^(\s*)\d{1,2}\.\s+(?=\d{1,2}[A-Z]{3}\d{2,4}\s+\d{2}[:.]?\d{2}\s*[-–])/,'$1'));
+  const i=lines.findIndex(l=>NOTAM_START_RE.test(l));
+  return i<0?'':lines.slice(i).join('\n').trim();
+}
+
+function splitPackage(all){
+  let end=all.search(/END OF JEPPESEN DATAPLAN/i);
+  if(end<0)end=all.search(/WEATHER BRIEFING|KOREAN AIR NOTAM PACKAGE/i);
+  const cfp=(end>=0?all.slice(0,end):all).trim();
+  let notam='';
+  const s=all.search(/KOREAN AIR NOTAM PACKAGE\s*3\b/i);
+  if(s>=0){
+    let body=all.slice(s);
+    const e=body.search(/^\s*\(FPL-|\* COPY OF ATS FPL/m); // 뒤쪽 FPL 사본 이전까지
+    if(e>=0)body=body.slice(0,e);
+    notam=cleanNotam(body);
+  }
+  return{cfp,notam};
+}
+
+async function loadPdf(file){
+  if(!file)return;
+  document.getElementById('pdf-name').textContent=file.name;
+  setPSt('','PDF 텍스트 추출 중…');
+  let all;
+  try{all=await pdfToText(file);}catch(e){setPSt('err','PDF 읽기 실패: '+e.message);return;}
+  if(all.trim().length<200){setPSt('err','PDF에서 텍스트를 찾지 못했습니다 (스캔 이미지 PDF는 지원하지 않음)');return;}
+  const {cfp,notam}=splitPackage(all);
+  document.getElementById('fi').value=cfp;
+  document.getElementById('ni').value=notam;
+  if(notam)gen();
+  else{clrNotam();setSt('err','Package 3(FIR) NOTAM을 찾지 못함');}
+  genRoute();
+  const nw=parseDispatch(cfp).route.length, nn=notam?pNotams.length:0;
+  setPSt(nw&&nn?'ok':'warn',`CFP 웨이포인트 ${nw}개 · NOTAM Package 3 ${nn}개 추출`+(nw?'':' · CFP 경로 못 찾음')+(nn?'':' · NOTAM 못 찾음'));
+}
+
+const pdfIn=document.getElementById('pdf-in');
+pdfIn.addEventListener('change',()=>{loadPdf(pdfIn.files[0]);pdfIn.value='';});
+const dz=document.getElementById('pdfdrop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+dz.addEventListener('drop',e=>loadPdf(e.dataTransfer.files[0]));
 
 function updateHighlightStatus(){
   if(!pNotams.length||!pFlight&&!pRoute.length){return;}
