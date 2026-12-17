@@ -158,6 +158,12 @@ button:disabled{opacity:.4;cursor:not-allowed;}
 #rawpop .rp-hd::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--cs,var(--accent));flex-shrink:0;}
 #rawpop .rp-x{margin-left:auto;cursor:pointer;color:var(--text-dim);padding:0 4px;font-size:18px;line-height:1;}
 #rawpop .rp-x:hover{color:var(--text);}
+mark.tw{font-weight:800;border-radius:3px;padding:0 3px;background:var(--caution-bg);color:var(--caution);outline:1px solid var(--caution);}
+mark.tw.on{background:var(--ok-bg);color:var(--ok);outline-color:var(--ok);}
+mark.tw.nf{background:var(--accent-bg);color:var(--accent);outline-color:var(--accent);}
+.pop-item mark.tw{background:#fff4d6;color:#7a5400;outline-color:#d9a400;}
+.pop-item mark.tw.on{background:#e3f6ea;color:#11793e;outline-color:#11793e;}
+.pop-item mark.tw.nf{background:#e4f1fb;color:#0066a1;outline-color:#0066a1;}
 #rawpop pre{margin:0;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12.5px/1.65 var(--mono);color:var(--text);}
 
 /* Flight Plan Check */
@@ -186,6 +192,45 @@ button:disabled{opacity:.4;cursor:not-allowed;}
 #fpc .fp-pane pre{margin:0;padding:10px 12px;max-height:44vh;overflow:auto;white-space:pre;font:12px/1.6 var(--mono);color:var(--text);}
 #fpc .fp-foot{font-size:12px;color:var(--text-faint);}
 @media (max-width:760px){#fpc .fp-panes{grid-template-columns:1fr;}}
+/* CFP 정리 보기 */
+#fpc .cf{border:1px solid var(--border);border-radius:5px;background:var(--panel2);}
+#fpc .cf-hd{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid var(--border);}
+#fpc .cf-hd h4{font:700 12px var(--cond);letter-spacing:.5px;color:var(--text-dim);}
+#fpc .cf-tg{margin-left:auto;display:flex;border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+#fpc .cf-tg button{white-space:nowrap;font:700 11.5px var(--mono);padding:3px 10px;background:transparent;color:var(--text-dim);border:0;cursor:pointer;}
+#fpc .cf-tg button.on{background:var(--accent);color:var(--accent-ink);}
+#fpc .cf-raw{display:none;margin:0;padding:10px 12px;max-height:60vh;overflow:auto;white-space:pre;font:12px/1.6 var(--mono);color:var(--text);}
+#fpc .cf.raw .cf-raw{display:block;} #fpc .cf.raw .cf-body{display:none;}
+#fpc .cf-body{padding:10px 12px;display:flex;flex-direction:column;gap:12px;}
+#fpc .cf-sec{border:1px solid var(--border);border-radius:5px;background:var(--panel);overflow:hidden;}
+#fpc .cf-sec>h5{font:700 11.5px var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--accent);padding:6px 10px;border-bottom:1px solid var(--border);background:var(--accent-bg);display:flex;gap:8px;align-items:baseline;}
+#fpc .cf-sec>h5 small{font:500 11px var(--mono);color:var(--text-faint);text-transform:none;letter-spacing:0;}
+#fpc .cf-in{padding:8px 10px;}
+#fpc .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;}
+#fpc .kv div{display:flex;flex-direction:column;min-width:0;}
+#fpc .kv span{font:600 10.5px var(--cond);letter-spacing:.4px;color:var(--text-faint);text-transform:uppercase;}
+#fpc .kv b{font:700 13.5px var(--mono);color:var(--text);overflow-wrap:anywhere;}
+#fpc .kv b em{font-style:normal;font-weight:500;font-size:11.5px;color:var(--text-dim);margin-left:4px;}
+#fpc .kv b em.lo{color:var(--warn);}
+#fpc .cf-two{display:grid;grid-template-columns:minmax(280px,1fr) minmax(260px,1fr);gap:12px;}
+@media (max-width:860px){#fpc .cf-two{grid-template-columns:1fr;}}
+#fpc .cf-sec table{font:12px var(--mono);}
+#fpc .cf-sec th{font-size:10.5px;padding:5px 8px;white-space:nowrap;}
+#fpc .cf-sec td{padding:4px 8px;white-space:nowrap;}
+#fpc .cf-sec td.n{text-align:right;}
+#fpc .cf-sec tr.key td{font-weight:700;background:var(--accent-bg);}
+#fpc .cf-nav{overflow:auto;max-height:52vh;}
+#fpc .cf-nav thead th{position:sticky;top:0;background:var(--panel);z-index:1;}
+#fpc .cf-nav td.w b{font-size:12.5px;} #fpc .cf-nav td.w small{display:block;font-size:10.5px;color:var(--text-faint);}
+#fpc .cf-nav tr.tc td{background:var(--ok-bg);} #fpc .cf-nav tr.td td{background:var(--caution-bg);}
+#fpc .cf-nav td.hi{color:var(--warn);font-weight:800;background:var(--warn-bg);}
+#fpc .cf-nav tr.fir td{border-top:2px dashed var(--accent);}
+#fpc .cf-nav .firlbl{display:inline-block;margin-left:6px;font:700 10px var(--mono);padding:0 5px;border-radius:3px;background:var(--accent);color:var(--accent-ink);}
+#fpc .cf-route{font:12.5px/2 var(--mono);}
+#fpc .cf-route .ap{font-weight:700;color:var(--accent);}
+#fpc .cf-route .aw{display:inline-block;padding:0 5px;border-radius:3px;border:1px solid var(--border2);color:var(--text-dim);font-size:11.5px;line-height:1.6;}
+#fpc .cf-route .ar{color:var(--text-faint);margin:0 3px;}
+#fpc .cf-txt{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);color:var(--text-dim);}
 
 /* ERA Check */
 :is(#era,#apn){position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;z-index:4000;padding:16px;}
@@ -232,7 +277,7 @@ button:disabled{opacity:.4;cursor:not-allowed;}
 #apn .apwin{font:600 12px var(--mono);color:var(--text-dim);}
 #apn .apinfo{margin:0 0 10px;padding:7px 10px;border:1px dashed var(--border2);border-radius:4px;white-space:pre-wrap;font:11.5px/1.55 var(--mono);color:var(--text-dim);}
 #apn .sec{white-space:nowrap;}
-#apn .sec.co{background:var(--caution);}
+:is(#era,#apn) .sec.co{background:var(--caution);}
 #apn details{margin-top:8px;font:12px var(--mono);color:var(--text-dim);}
 #apn details summary{cursor:pointer;color:var(--text-faint);}
 #apn details pre{margin:6px 0 0;white-space:pre-wrap;font:11.5px/1.55 var(--mono);color:var(--text-dim);}
@@ -249,6 +294,16 @@ button:disabled{opacity:.4;cursor:not-allowed;}
 .legend .lg{display:flex;align-items:center;gap:8px;}
 .legend .sw{width:18px;height:10px;border-radius:2px;flex-shrink:0;}
 .legend .sw.dot{width:10px;height:10px;border-radius:50%;}
+.legend svg{flex-shrink:0;overflow:visible;}
+.legend .lnote{font-size:11px;color:var(--text-faint);border-top:1px solid var(--border);padding-top:5px;margin-top:2px;line-height:1.45;}
+.legend .lsub{font-size:11px;color:var(--text-faint);}
+.legend .lt{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
+.legend .lt .lx{margin-left:auto;font-size:11px;color:var(--text-faint);transition:transform .15s;}
+.legend .lt:hover .lx{color:var(--text);}
+.legend.min{gap:0;padding:7px 10px;}
+.legend.min .lt{border-bottom:0;padding-bottom:0;margin-bottom:0;}
+.legend.min .lt .lx{transform:rotate(180deg);}
+.legend.min>:not(.lt){display:none;}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .blink{animation:pulse 1.4s infinite;}
 @media (prefers-reduced-motion:reduce){.blink{animation:none;}}
@@ -287,7 +342,7 @@ button:disabled{opacity:.4;cursor:not-allowed;}
         <button class="bp" id="apn-btn" disabled onclick="openApn()" title="PDF를 먼저 여세요">🛫 DEP/ARR/ALT AP NOTAM</button>
       </div>
       <div class="btn-row">
-        <button class="bp" id="era-btn" disabled onclick="openEra()" title="PDF를 먼저 여세요">🛬 ERA Check (RWY, APP)</button>
+        <button class="bp" id="era-btn" disabled onclick="openEra()" title="PDF를 먼저 여세요">🛬 ERA Check</button>
       </div>
 
       <div>
@@ -374,9 +429,10 @@ button:disabled{opacity:.4;cursor:not-allowed;}
       <div class="fp-body"></div>
     </div></div>
     <div id="era" onclick="if(event.target===this)closeEra()"><div class="er-box">
-      <div class="er-hd"><b>ERA CHECK · RWY / APP</b><span class="er-win"></span>
+      <div class="er-hd"><b id="era-ttl">ERA CHECK · RWY / APP</b><span class="er-win"></span>
         <div class="er-ctl">
           <label>판정 여유 <select id="era-mg" onchange="renderEra()"><option value="0">0분</option><option value="30">±30분</option><option value="60">±1시간</option><option value="120">±2시간</option></select></label>
+          <label>표시 범위 <select id="era-scope" onchange="renderEra()"><option value="rwyapp">RWY · APP만</option><option value="all">전체 섹션</option></select></label>
           <label><input type="checkbox" id="era-only" onchange="renderEra()"> 해당만 보기</label>
           <span class="er-x" onclick="closeEra()" title="닫기 (ESC)">✕</span>
         </div>
@@ -401,11 +457,7 @@ button:disabled{opacity:.4;cursor:not-allowed;}
       <button class="lbtn" id="bt-dk" onclick="setTile('dk')">DARK</button>
     </div>
     <div class="legend" id="legend" style="display:none;">
-      <div class="lt">HIGHLIGHT LEGEND</div>
-      <div class="lg"><span class="sw" style="background:var(--ok-bg);border:1.5px solid var(--ok);"></span><span>TIME MATCH — 비행시간에 활성</span></div>
-      <div class="lg"><span class="sw" style="background:var(--warn-bg);border:1.5px dashed var(--warn);"></span><span>ROUTE OVERLAP — 경로 겹침</span></div>
-      <div class="lg"><span class="sw" style="background:var(--orange-bg);border:1.5px solid var(--orange);"></span><span>BOTH — 시간+경로 겹침</span></div>
-      <div class="lg"><span class="sw dot" style="background:var(--panel);border:2px solid var(--accent);"></span><span>FLIGHT ROUTE</span></div>
+
     </div>
   </div>
 </div>
@@ -603,6 +655,7 @@ function parseNotam(text){
 
   const dmm=text.match(/(?:^|\n)\s*D\)\s*([\s\S]*?)(?=\n\s*[E-G]\)|\s+E\)|$)/);
   n.dText=dmm?dmm[1].replace(/\s+/g,' ').trim():'';
+  n.tw=parseTw(text,n.effStart);
 
   const matchFL=(re)=>{const m=text.match(re);return m?'FL'+m[1]:null;};
   n.flBot=text.match(/F\)\s*SFC/i)?'SFC':matchFL(/F\)\s*FL(\d+)/i)||matchFL(/F\)(\d{3,4})\b/);
@@ -967,11 +1020,45 @@ function routeIntersectsNotam(route,n){
   return false;
 }
 
+// ── E) 본문의 "MMDDhhmm MMDDhhmm" 시간 구간 (예: CDR 경로 가용 시간 12122100 12132100) ──
+const TW_TOK='(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?:[01]\\d|2[0-4])[0-5]\\d';
+const TW_RE=new RegExp('\\b('+TW_TOK+')\\s+('+TW_TOK+')\\b','g');
+function twDate(t,ref){ // 연도는 기준일(유효 시작)에 가장 가까운 해로
+  const mo=+t.slice(0,2)-1,d=+t.slice(2,4),h=+t.slice(4,6),mi=+t.slice(6,8);
+  const r=(ref||new Date()).getTime(), y0=new Date(r).getUTCFullYear();
+  let best=null;
+  for(const y of [y0-1,y0,y0+1]){const x=new Date(Date.UTC(y,mo,d,h,mi));if(!best||Math.abs(x-r)<Math.abs(best-r))best=x;}
+  return best;
+}
+function parseTw(text,ref){
+  const out=[];
+  for(const m of text.matchAll(TW_RE)){
+    const s=twDate(m[1],ref); let e=twDate(m[2],ref);
+    if(e<s)e=new Date(e.getTime()+365*864e5);
+    out.push({s,e,a:m[1],b:m[2]});
+  }
+  return out;
+}
+const twHit=(w,win)=>w.s<=win.end&&w.e>=win.start;
+function fmtTw(w){return `${fmtZ(w.s)} – ${fmtZ(w.e)}`;}
+// 이미 escape된 HTML 안의 시간 구간을 <mark>로 강조 (win과 겹치면 on, 아니면 off, 비행시간 없으면 nf)
+function markTw(html,n,win){
+  if(!n||!n.tw||!n.tw.length)return html;
+  return html.replace(TW_RE,(all,a,b)=>{
+    const w=parseTw(a+' '+b,n.effStart)[0];
+    const c=!win?'nf':twHit(w,win)?'on':'off';
+    return `<mark class="tw ${c}" title="${fmtTw(w)}${c==='on'?' · 비행시간과 겹침':c==='off'?' · 비행시간 밖':''}">${all}</mark>`;
+  });
+}
+
 function timeOverlap(flight,n){
   if(!flight||!n.effStart)return false;
   // UFN (Until Further Notice): active from effStart onwards
   const eff=!n.effEnd?flight.end>=n.effStart:(n.effStart<=flight.end&&n.effEnd>=flight.start);
-  if(!eff||!n.dText)return eff;
+  if(!eff)return false;
+  // E) 본문에 MMDDhhmm 시간 구간이 있으면 그중 하나라도 비행시간과 겹쳐야 해당
+  if(n.tw&&n.tw.length&&!n.tw.some(w=>twHit(w,flight)))return false;
+  if(!n.dText)return eff;
   // D) 일일 시간대가 있으면 그 시간대와 비행시간이 겹치는지까지 확인 (해석 불가 시에는 안전하게 '해당'으로 둠)
   const sc=parseSched(n.dText);
   return sc.unknown?true:schedHits(sc,n.effStart,n.effEnd,flight.start,flight.end);
@@ -1016,7 +1103,10 @@ function overlapBadges(n){
   else{
     const sc=n.dText?parseSched(n.dText):null;
     if(sc&&sc.unknown&&timeOverlap(pFlight,n))b.push(['q',`⏱ 시간: D) 해석 불가 — 원문 확인`]);
-    else b.push(timeOverlap(pFlight,n)?['t',`⏱ 시간 겹침 (${fmtZ(pFlight.start)}–${fmtZ(pFlight.end)})`]:['n','⏱ 시간 겹침 없음']);
+    else{
+      const tw=n.tw&&n.tw.length?` · E) 구간 ${n.tw.filter(w=>twHit(w,pFlight)).length}/${n.tw.length}`:'';
+      b.push(timeOverlap(pFlight,n)?['t',`⏱ 시간 겹침 (${fmtZ(pFlight.start)}–${fmtZ(pFlight.end)})${tw}`]:['n',`⏱ 시간 겹침 없음${tw}`]);
+    }
   }
   const geo=n.type!=='UNKNOWN'&&n.coords.length>0;
   if(!pRoute.length)b.push(['q','✈ 경로: 비행경로 없음']);
@@ -1034,7 +1124,7 @@ function showAt(latlng,source){
   const join=new RegExp('('+COORD_TOKEN+')\\s*\\n\\s*(?='+COORD_TOKEN+')','g');
   const html=`<div class="pop-hd">이 위치의 NOTAM ${hits.length}건</div>`+hits.map(i=>{
     const n=pNotams[i];
-    return `<div class="pop-item" style="border-color:${PAL[i%PAL.length].stroke}"><b>${n.id||'NOTAM #'+(i+1)}</b>${overlapBadges(n)}<pre>${esc(n.raw.replace(join,'$1-'))}</pre></div>`;
+    return `<div class="pop-item" style="border-color:${PAL[i%PAL.length].stroke}"><b>${n.id||'NOTAM #'+(i+1)}</b>${overlapBadges(n)}<pre>${markTw(esc(n.raw.replace(join,'$1-')),n,pFlight)}</pre></div>`;
   }).join('');
   const size=map.getSize(), w=Math.max(220,Math.min(600,size.x-80));
   L.popup({minWidth:w,maxWidth:w,maxHeight:Math.max(180,size.y-120)}).setLatLng(latlng).setContent(html).openOn(map);
@@ -1149,6 +1239,29 @@ function drawNotam(n,col,i,hl){
       addL(ring);
     }
   }
+}
+
+// ── LEGEND: drawNotam/drawRoute 의 실제 지도 스타일과 동일하게 그림 ──
+function toggleLegend(){
+  const min=document.getElementById('legend').classList.toggle('min');
+  try{localStorage.setItem('legendMin',min?'1':'0');}catch{}
+}
+function legendHtml(){
+  const c=PAL[2].stroke, ink=mapInk(), ring='#ff4040';
+  const area=(solid,x)=>`<svg width="30" height="16" viewBox="0 0 30 16">
+    <rect x="3" y="3" width="24" height="10" rx="2" fill="${c}" fill-opacity="${solid?.34:.22}" stroke="${c}" stroke-width="${solid?3:2}" ${solid?'':'stroke-dasharray="6 4"'}/>
+    ${x?`<rect x="1" y="1" width="28" height="14" rx="3" fill="none" stroke="${ring}" stroke-width="2.5" stroke-dasharray="4 3" class="blink"/>`:''}</svg>`;
+  const row=(sw,t,sub)=>`<div class="lg">${sw}<span>${t}${sub?`<br><span class="lsub">${sub}</span>`:''}</span></div>`;
+  const route=`<svg width="30" height="16" viewBox="0 0 30 16"><line x1="2" y1="8" x2="28" y2="8" stroke="${ink.glow}" stroke-width="6" stroke-opacity=".25"/><line x1="2" y1="8" x2="28" y2="8" stroke="${ink.line}" stroke-width="2.6"/><circle cx="15" cy="8" r="3" fill="${ink.line}" stroke="${ink.glow}"/></svg>`;
+  const dot=col=>`<svg width="30" height="16" viewBox="0 0 30 16"><circle cx="15" cy="8" r="5" fill="${col}" stroke="#fff" stroke-width="2"/></svg>`;
+  return `<div class="lt" onclick="toggleLegend()" title="범례 접기/펼치기">HIGHLIGHT LEGEND<span class="lx">▼</span></div>
+    ${row(area(true,false),'TIME MATCH — 비행시간에 활성','실선·굵은 테두리, 진한 채움')}
+    ${row(area(false,false),'비행시간 외','가는 점선 테두리, 옅은 채움')}
+    ${row(area(false,true),'ROUTE OVERLAP — 경로 겹침','빨간 점선 링(깜빡임)')}
+    ${row(area(true,true),'BOTH — 시간+경로 겹침','실선 구역 + 빨간 점선 링')}
+    ${row(route,'FLIGHT ROUTE')}
+    ${row(dot('#40c060'),'DEP')}${row(dot('#ff9040'),'ARR')}
+    <div class="lnote">구역 색은 NOTAM별 구분색입니다 (왼쪽 목록 카드 색과 동일). 목록 카드 왼쪽 띠는 초록=시간, 빨강=경로, 주황=둘 다.</div>`;
 }
 
 // ── FLIGHT ROUTE DRAW ─────────────────────────────────────────────────────────
@@ -1312,6 +1425,7 @@ function renderCards(notams,hlMap){
       <div class="card-bd">
         ${n.eff?`<div class="cr"><span class="ck">유효기간</span><span class="cv">${n.eff}</span></div>`:''}
         ${n.dText?`<div class="cr"><span class="ck">시간대</span><span class="cv">D) ${esc(n.dText)}${(d=>d?`<br><span style="color:var(--accent)">→ ${d}</span>`:`<br><span class="cw">→ 해석 불가, 원문 확인</span>`)(describeSched(parseSched(n.dText)))}</span></div>`:''}
+        ${n.tw&&n.tw.length?`<div class="cr"><span class="ck">시간 구간</span><span class="cv">${n.tw.slice(0,8).map(w=>{const c=!pFlight?'nf':twHit(w,pFlight)?'on':'off';return `<mark class="tw ${c}">${fmtTw(w)}</mark>`;}).join('<br>')}${n.tw.length>8?`<br>… 외 ${n.tw.length-8}개`:''}${pFlight?`<br><span style="color:var(--accent)">→ ${n.tw.filter(w=>twHit(w,pFlight)).length}/${n.tw.length}개 구간이 비행시간과 겹침</span>`:''}</span></div>`:''}
         ${n.flBot||n.flTop?`<div class="cr"><span class="ck">고도</span><span class="cv cw">${[n.flBot,n.flTop].filter(Boolean).join(' – ')}</span></div>`:''}
         ${n.type==='CIRCLE'&&n.radNm?`<div class="cr"><span class="ck">반경</span><span class="cv">${radLabel(n)}</span></div>`:''}
         ${n.exclNote?`<div class="cr"><span class="ck">제외</span><span class="cv">${esc(n.exclNote)}</span></div>`:''}
@@ -1331,7 +1445,7 @@ function showRaw(i){
   pop.style.setProperty('--cs',PAL[i%PAL.length].stroke);
   pop.querySelector('.rp-t').textContent=n.id||'NOTAM #'+(i+1);
   const pre=pop.querySelector('pre');
-  pre.textContent=n.raw; pre.scrollTop=0;
+  pre.innerHTML=markTw(esc(n.raw),n,pFlight); pre.scrollTop=0;
   pop.querySelectorAll('.pop-ov').forEach(e=>e.remove());
   pre.insertAdjacentHTML('beforebegin',overlapBadges(n));
   pop.style.display='flex';
@@ -1402,7 +1516,7 @@ function render(fitBounds){
   });
   if(pRoute.length) drawRoute(pRoute);
   renderCards(pNotams,hl);
-  document.getElementById('legend').style.display=(pRoute.length||anyHl)?'flex':'none';
+  const lg=document.getElementById('legend'); lg.style.display=(pRoute.length||anyHl)?'flex':'none'; lg.innerHTML=legendHtml(); try{lg.classList.toggle('min',localStorage.getItem('legendMin')==='1');}catch{}
   if(fitBounds) fitAll();
   if(blinkIdx!==null) startBlink();
 }
@@ -1707,29 +1821,12 @@ function parseEra(all){
       items:src?eraSections(src.body):[]};
   });
 }
-// 공항 블록에서 ◼ RUNWAY / ◼ APPROACH 섹션의 NOTAM만 추출
+// 공항 블록의 모든 섹션 NOTAM 추출 (key: RUNWAY* → RWY, APPROACH* → APP, 그 외 null)
 function eraSections(body){
-  const items=[];let cur=null,buf=[];
-  const flush=()=>{
-    if(!cur||!buf.length){buf=[];return;}
-    const lines=buf;buf=[];
-    let blk=[];
-    const push=()=>{const t=blk.join('\n').trim();if(t)items.push(eraNotam(t,cur));blk=[];};
-    for(const l of lines){if(NOTAM_START_RE.test(l))push();blk.push(l);}
-    push();
-  };
-  for(const l of body.split('\n')){
-    const h=l.match(ERA_SEC_HDR);
-    if(h&&/^[A-Z]/i.test(h[1])&&!/^[•·]/.test(l.trim())){
-      flush();
-      const nm=h[1].toUpperCase();
-      cur=/^(RUNWAY|RWY)\b/.test(nm)?'RWY':/^(APPROACH|APP|IAP)\b/.test(nm)?'APP':null;
-      continue;
-    }
-    if(cur)buf.push(l);
-  }
-  flush();
-  return items.filter(x=>x.effStart||x.id);
+  return apnSections(body).items.map(n=>{
+    n.key=/^(RUNWAY|RWY)\b/.test(n.sec)?'RWY':/^(APPROACH|APP|IAP)\b/.test(n.sec)?'APP':null;
+    return n;
+  });
 }
 function eraNotam(t,sec){
   const n={sec,raw:t,id:null,eff:null,effStart:null,effEnd:null,dText:''};
@@ -1743,6 +1840,7 @@ function eraNotam(t,sec){
   }
   const dm=t.match(/(?:^|\n)\s*D\)\s*([\s\S]*?)(?=\n\s*[E-G]\)|\s+E\)|$)/);
   if(dm)n.dText=dm[1].replace(/\s+/g,' ').trim();
+  n.tw=parseTw(t,n.effStart);
   return n;
 }
 
@@ -1813,6 +1911,11 @@ function eraStatus(n,win){
   if(!n.effStart)return{st:'na',why:'유효기간 해석 불가 — 원문 확인'};
   const eS=n.effStart,eE=n.effEnd;
   if(eS>win.end||(eE&&eE<win.start))return{st:'no',why:eS>win.end?'비행 이후 시작':'비행 이전 종료'};
+  if(n.tw&&n.tw.length){
+    const h=n.tw.filter(w=>twHit(w,win)).length;
+    if(!h)return{st:'no',why:`E) 시간 구간 ${n.tw.length}개 모두 비행시간 밖`};
+    if(!n.dText)return{st:'yes',why:`E) 시간 구간 ${n.tw.length}개 중 ${h}개 겹침`};
+  }
   if(!n.dText)return{st:'yes',why:eE?'유효기간 중':'UFN — 유효기간 중'};
   const s=parseSched(n.dText);
   if(s.unknown)return{st:'na',why:`D) 시간대 해석 불가 (${n.dText}) — 원문 확인`};
@@ -1834,27 +1937,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEra();});
 function renderEra(){
   const box=document.getElementById('era'), body=box.querySelector('.er-body');
   const win=eraWindow(), only=document.getElementById('era-only').checked;
+  const all=document.getElementById('era-scope').value==='all';
+  document.getElementById('era-ttl').textContent=all?'ERA CHECK · 전체 섹션':'ERA CHECK · RWY / APP';
   const mg=+document.getElementById('era-mg').value||0;
   box.querySelector('.er-win').textContent=win?`판정 구간 ${fmtZ(win.start)} – ${fmtZ(win.end)}${mg?` (ETD/ETA ±${mg}분)`:' (ETD–ETA)'}`:'비행시간 없음';
   if(!pkgEra||!pkgEra.length){body.innerHTML='<div class="status warn"><div class="dot"></div>PDF에서 NOTAM PACKAGE 2(ERA) 공항을 찾지 못했습니다</div>';return;}
   const lbl={yes:'비행시간 해당',no:'해당 없음',na:'확인 필요'};
   let html=win?'':'<div class="status warn"><div class="dot"></div>비행시간이 없어 해당 여부를 판정할 수 없습니다. 경로 파싱 후 비행시간을 확인하세요.</div>';
   for(const a of pkgEra){
-    const rows=a.items.map(n=>({n,r:eraStatus(n,win)}));
+    const its=all?a.items:a.items.filter(n=>n.key);
+    const rows=its.map((n,i)=>({n,i,r:eraStatus(n,win)}));
     const c={yes:0,no:0,na:0};rows.forEach(x=>c[x.r.st]++);
     const order={yes:0,na:1,no:2};
-    const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]);
+    const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
     const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
-        <div class="ec-hd"><span class="sec">${n.sec}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
+        <div class="ec-hd"><span class="sec${/COMPANY/.test(n.sec)?' co':''}">${esc(all?n.sec:n.key)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
         <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span></div>
-        <pre>${esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw)}</pre>
+        <pre>${markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win)}</pre>
       </div>`).join('');
     html+=`<section>
       <div class="apt-hd"><h3>${a.icao}${a.iata?' · '+a.iata:''}</h3><span class="nm">${esc(a.name)}</span>
         <span class="role era">ERA</span>${a.roles.map(r=>`<span class="role">${r}</span>`).join('')}
         <span class="cnt y">해당 ${c.yes}</span><span class="cnt q">확인 ${c.na}</span><span class="cnt n">해당 없음 ${c.no}</span>
         <span class="src">${esc(a.srcNote)}</span></div>
-      ${a.items.length?(cards?`<div class="grid">${cards}</div>`:'<div class="empty">비행시간에 해당하는 RWY/APP NOTAM 없음</div>'):'<div class="empty">RUNWAY / APPROACH NOTAM 없음</div>'}
+      ${its.length?(cards?`<div class="grid">${cards}</div>`:`<div class="empty">비행시간에 해당하는 ${all?'':'RWY/APP '}NOTAM 없음</div>`):`<div class="empty">${all?'':'RUNWAY / APPROACH '}NOTAM 없음</div>`}
     </section>`;
   }
   html+='<div class="er-foot">판정은 유효기간과 D) 일일 시간대(UTC)를 비행 구간과 비교한 결과입니다. SR/SS·EXC 등 해석이 어려운 시간대는 "확인 필요"로 표시되며, 최종 확인은 원문으로 하세요.</div>';
@@ -1937,7 +2043,7 @@ function renderApn(){
     const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
         <div class="ec-hd"><span class="sec${n.co?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
         <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span></div>
-        <pre>${esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw)}</pre>
+        <pre>${markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win)}</pre>
       </div>`).join('');
     const winTxt=win?`판정 ${fmtZ(win.start)} – ${fmtZ(win.end)}${mode==='ap'?(a.tag==='DEP'?' (ETD 기준)':' (ETA 기준)'):''}`:'';
     html+=`<section>
@@ -1961,6 +2067,129 @@ function buildPkgPlan(all,pages){
   return{cfpTxt,atsTxt:ap?ap.t.trim():'',atsPage:ap?ap.i+1:null,
     cfp:parseCfpPlan(cfpTxt),ats:ap?parseAtsPlan(ap.t):{alts:[]}};
 }
+// ── CFP 정리 보기: 원문을 섹션별로 나눠 표/항목으로 표시 (해석 못한 줄은 그대로 남김) ──
+function cfView(raw,btn){
+  document.getElementById('cf-box').classList.toggle('raw',raw);
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));
+}
+const CF_FUEL_RE=/^(TRIP|RESERVE|ALTN\/[A-Z]{4}|FINAL RES|\d+ PCT CONT|REFILE RES|RQD TAKEOFF|DISC|TANKERING|PLN TAKEOFF|TAXI|RAMP OUT|FOD|2ND-\S*(?: \d{3})?)\s+(\d{4})(?:\s+(\d{2}\.\d{2}))?(?:\s+(\d{4})\s+(\d{4}))?/;
+const CF_NAV1=/^(\d{4}) ([NS]\d{2} \d{2}\.\d) (\d{3}) (\S+) (\S+) (\d{4}) (\S+) (\S+) (\S+) (\S+) (\d{3}) (\d{3})$/;
+const CF_NAV2=/^(\S+) ([EW]\d{3} \d{2}\.\d) (\d{3}) \/ (\S+) (\S+) (\d{2}\.\d{2}) (\d{4})\/?/;
+const CF_NAV3=/^(?:\/ ([A-Z]{4}) FIR )?(\d{3})(?: (.*))?$/;
+function cfWind(w){const m=(w||'').match(/^(\d{2})(\d{3})([PM])(\d{3})$/);return m?`${m[1]}0°/${+m[2]}KT <small>${m[3]==='P'?'+':'−'}${+m[4]}</small>`:esc(w||'');}
+function formatCfp(txt,c){
+  const L=txt.split('\n').map(l=>l.replace(/\s+/g,' ').trim());
+  const find=(re,from=0)=>{for(let i=from;i<L.length;i++)if(re.test(L[i]))return i;return -1;};
+  const iAc=find(/^A\/C REG/), iFuel=find(/^FUEL TIME/), iNav=find(/^DIST LATITUDE/);
+  const iAlt=find(/^(ROUTE TO ALTN|ALTERNATE\s*-)/,iNav<0?0:iNav), iRel=find(/^-{3,}$|^I HEREBY RELEASE/,iNav<0?0:iNav);
+  const cut=(a,b)=>a<0?[]:L.slice(a,b<0?L.length:b);
+  const next=(...xs)=>{const v=xs.filter(x=>x>=0);return v.length?Math.min(...v):-1;};
+  const sec=(t,sub,inner)=>`<div class="cf-sec"><h5>${t}${sub?` <small>${sub}</small>`:''}</h5><div class="cf-in">${inner}</div></div>`;
+  const kv=a=>`<div class="kv">${a.filter(x=>x[1]).map(([k,v])=>`<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>`;
+  const txtBlk=ls=>ls.filter(Boolean).length?`<pre class="cf-txt">${esc(ls.filter(Boolean).join('\n'))}</pre>`:'';
+  const unit=(txt.match(/\b(\d+\s*(?:LBS|KGS?))\b/)||[])[1]||'';
+  let out='';
+
+  // 1) 헤더
+  const head=cut(0,next(iAc,iFuel,iNav));
+  const ht=head.join(' ');
+  const pick=re=>(ht.match(re)||[])[1]||'';
+  const fr=ht.match(/FLIGHT RELEASE (\S+) ([A-Z]{4}) ?\/ ?([A-Z]{4}) ON (\d{1,2}\/[A-Z]{3}\/\d{2})/);
+  const all=L.join(' ');
+  const etd=all.match(/ETD ([A-Z]{4}) (\d{4}Z)/), eta=all.match(/ETA ([A-Z]{4}) (\d{4}Z)/);
+  out+=sec('Flight Release',pick(/(CFP PLAN \S+)/),kv([
+    ['편명',esc(fr?fr[1]:c.flt||'')],['구간',esc(fr?`${fr[2]} → ${fr[3]}`:'')],['날짜',esc(fr?fr[4]:c.date||'')],
+    ['ETD',etd?esc(`${etd[1]} ${etd[2]}`):''],['ETA',eta?esc(`${eta[1]} ${eta[2]}`):''],
+    ['F/T',esc(pick(/F\/T (\d{2}\.\d{2})/)||(all.match(/F\/T (\d{2}\.\d{2})/)||[])[1]||'')],
+    ['COMPUTED',esc(pick(/COMPUTED (\d{4}Z)/))],['TYPE',esc(pick(/\b(NONSTOP|[A-Z]+STOP)\b/))],['ATTN',esc(pick(/ATTN (.+?)(?= FLIGHT RELEASE|$)/))],
+    ['LOCAL',esc((all.match(/HRS (UTC[+-]\d{4})/)||[])[1]||'')]])
+    +txtBlk(head.filter(l=>!/^(CFP PLAN|ATTN|FLIGHT RELEASE)/.test(l))));
+
+  // 2) 항공기
+  if(iAc>=0){
+    const ac=cut(iAc,next(iFuel,iNav));
+    const lbl=['A/C','REG','ENGINE','SELCAL','ROUTE','PRF','WX PROGS','AVG W/T','UNIT'];
+    const v=(ac[1]||'').split(' ');
+    const ok=v.length===lbl.length+1; // WX, PROGS 가 2칸
+    const vals=ok?[v[0],v[1],v[2],v[3],v[4],v[5],v[6]+' '+v[7],v[8],v[9]]:[];
+    out+=sec('Aircraft','',(ok?kv(lbl.map((k,i)=>[k,esc(vals[i])])):txtBlk(ac.slice(0,2)))+txtBlk(ac.slice(2)));
+  }
+
+  // 3) 연료 / 중량
+  if(iFuel>=0){
+    const fl=cut(iFuel+1,next(find(new RegExp('^'+(c.dep||'####')+'\\b'),iFuel+1),iNav));
+    const rows=[],rest=[];
+    for(const l of fl){const m=l.match(CF_FUEL_RE);if(m)rows.push(m);else if(l&&!/^(CGO|ACTL|TAXI)\b/.test(l))rest.push(l);}
+    const ft=[L[iFuel],...fl].join(' ');
+    const W={};for(const m of ft.matchAll(/\b(AGTOW|SOW|RWY|PLD|ACL|ZFW|MZFW|TOW|MTOW|LDW|MLDW|TOF|TIF|TCAP|CGO)\s+(\d{5})\b/g))if(!W[m[1]])W[m[1]]=m[2];
+    const mg=(a,b)=>W[a]&&W[b]?(d=>` <em class="${d<0?'lo':''}">여유 ${d}</em>`)(+W[b]-+W[a]):'';
+    const KEY=/^(TRIP|PLN TAKEOFF|RAMP OUT|RQD TAKEOFF)$/;
+    const tbl=rows.length?`<table><thead><tr><th>항목</th><th style="text-align:right">FUEL</th><th style="text-align:right">TIME</th><th style="text-align:right">DIST</th><th style="text-align:right">NAM</th></tr></thead><tbody>${
+      rows.map(m=>`<tr class="${KEY.test(m[1])?'key':''}"><td>${esc(m[1])}</td><td class="n">${m[2]}</td><td class="n">${m[3]||''}</td><td class="n">${m[4]||''}</td><td class="n">${m[5]||''}</td></tr>`).join('')}</tbody></table>`:txtBlk(fl);
+    const wt=kv([['ZFW',W.ZFW?W.ZFW+mg('ZFW','MZFW'):''],['MZFW',W.MZFW],['TOW',W.TOW?W.TOW+(W.AGTOW?mg('TOW','AGTOW').replace('여유','AGTOW 여유'):mg('TOW','MTOW')):''],['MTOW',W.MTOW],
+      ['LDW',W.LDW?W.LDW+mg('LDW','MLDW'):''],['MLDW',W.MLDW],['AGTOW',W.AGTOW],['RWY',W.RWY],['SOW',W.SOW],['PLD',W.PLD],['ACL',W.ACL],
+      ['TOF',W.TOF],['TIF',W.TIF],['TCAP',W.TCAP],['CGO',W.CGO],['RSN',esc((ft.match(/RSN\/(\S*)/)||[])[1]||'')]]);
+    out+=`<div class="cf-two">${sec('Fuel',unit?'단위 '+esc(unit):'',tbl)}${sec('Weight',unit?'단위 '+esc(unit):'',wt)}</div>`;
+  }
+
+  // 4) 항로
+  if(c.routeStr){
+    const toks=c.routeStr.replace(/\.\./g,' .. ').split(/\s+/).filter(Boolean);
+    const h=toks.map(t=>t==='..'?'<span class="ar">··</span>':(t===c.dep||t===c.arr)?`<span class="ap">${esc(t)}</span>`:isAirway(t)?`<span class="aw">${esc(t)}</span>`:esc(t)).join(' ');
+    out+=sec('Route',`${esc(c.dep||'')} → ${esc(c.arr||'')}`,`<div class="cf-route">${h}</div>`);
+  }
+
+  // 5) NAV LOG
+  if(iNav>=0){
+    const nl=cut(iNav+3,next(iAlt,iRel)), rows=[], other=[];
+    for(let i=0;i<nl.length;i++){
+      const a=nl[i].match(CF_NAV1), b=a&&(nl[i+1]||'').match(CF_NAV2);
+      if(!a||!b){if(nl[i])other.push(nl[i]);continue;}
+      const r3=(nl[i+2]||'').match(CF_NAV3);
+      let fir='',full='';
+      if(r3){const ws=(r3[3]||'').split(' ');if(r3[1]){fir=r3[1];full=ws.length>1?ws.pop():'';}else full=r3[3]||'';}
+      rows.push({dist:a[1],lat:a[2],mc:a[3],fl:a[4],msa:(a[5].split('/')[1]||'').replace(/-+/,''),rf:a[6],ot:a[7],wind:a[8],sr:a[9],tas:a[10],zt:a[11],bo:a[12],
+        wpt:b[1],lon:b[2],mh:b[3],gs:b[5],actm:b[6],acbo:b[7],tc:r3?r3[2]:'',full,fir});
+      i+=r3?2:1;
+    }
+    if(rows.length){
+      const dash=v=>/^[.\-]*$/.test(v)?'':esc(v);
+      const tot=rows.reduce((s,r)=>s+(+r.dist||0),0);
+      // ACTM "hh.mm" → 누적 분, ETO = ETD + ACTM
+      const actmMin=v=>{const m=(v||'').match(/^(\d{1,2})\.(\d{2})$/);return m?(+m[1])*60+(+m[2]):null;};
+      const actmFmt=v=>{const t=actmMin(v);return t==null?esc(v||''):`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;};
+      const etdMin=etd?hhmm2min(etd[2].slice(0,4)):null;
+      const etoFmt=v=>{const t=actmMin(v);return t==null||etdMin==null?'':min2hhmm(etdMin+t)+'Z';};
+      out+=sec('Nav Log',`${rows.length} 지점 · 총 ${tot} NM`,`<div class="cf-nav"><table><thead><tr>
+        <th>WPT</th><th>FL</th><th>좌표</th><th style="text-align:right">MC/MH</th><th style="text-align:right">DIST</th><th style="text-align:right">ZT</th><th style="text-align:right" title="ACTM: 출발(ETD)부터의 누적 시간 (원문 hh.mm)">ACTM</th><th style="text-align:right" title="ETD + ACTM">ETO</th>
+        <th>WIND / COMP</th><th style="text-align:right" title="Shear Rate">SR</th><th style="text-align:right">OT</th><th style="text-align:right">TAS/GS</th><th style="text-align:right">MSA</th><th style="text-align:right">B/O</th><th style="text-align:right">R/F</th></tr></thead><tbody>${
+        rows.map(r=>`<tr class="${r.wpt==='TOC'?'tc':r.wpt==='TOD'?'td':''}${r.fir?' fir':''}">
+          <td class="w"><b>${esc(r.wpt)}</b>${r.fir?`<span class="firlbl">${esc(r.fir)} FIR</span>`:''}${r.full&&r.full!==r.wpt?`<small>${esc(r.full)}</small>`:''}</td>
+          <td>${esc(r.fl)}</td><td>${esc(r.lat)}<br>${esc(r.lon)}</td><td class="n">${r.mc}/${r.mh}</td><td class="n">${+r.dist}</td>
+          <td class="n">${+r.zt}</td><td class="n">${actmFmt(r.actm)}</td><td class="n">${etoFmt(r.actm)}</td><td>${dash(r.wind)?cfWind(r.wind):''}</td><td class="n${+r.sr>=5?' hi':''}">${dash(r.sr)}</td><td class="n">${esc(r.ot)}</td>
+          <td class="n">${dash(r.tas)}${dash(r.gs)?'/'+esc(r.gs):''}</td><td class="n${+r.msa>=100?' hi':''}">${esc(r.msa)}</td><td class="n">${+r.bo}</td><td class="n">${r.rf}</td></tr>`).join('')}</tbody></table></div>`
+        +txtBlk(other.filter(l=>!/^(TO LONGITUDE|TC)\b/.test(l))));
+    }else out+=sec('Nav Log','',txtBlk(nl));
+  }
+
+  // 6) 교체 공항
+  if(iAlt>=0){
+    const al=cut(iAlt,iRel>iAlt?iRel:-1), items=[], rest=[];
+    for(const l of al){
+      const m=l.match(/^ALTERNATE\s*-\s*(\d)\s+([A-Z]{4})\s+(\d{3})\s+(\d{3})\s+(\d{4})\s+(\d{3})\s+([PM]\d{3})\s+(\d{2}\.\d{2})\s+(\d+)/);
+      const r=l.match(/^ROUTE TO ALTN\s*:\s*(.*)$/);
+      if(m)items.push(kv([['ALTN '+m[1],`<span style="color:var(--accent)">${m[2]}</span>`],['MSA',m[3]],['TTK',m[4]+'°'],['DIST',+m[5]+' NM'],['FL',m[6]],['W/C',(m[7][0]==='P'?'+':'−')+(+m[7].slice(1))],['TIME',m[8]],['FUEL',m[9]]]));
+      else if(r)items.push(`<div class="cf-route" style="margin-bottom:6px">${esc(r[1]).replace(/\.\./g,'<span class="ar">··</span>')}</div>`);
+      else if(!/^MSA TTK/.test(l))rest.push(l);
+    }
+    out+=sec('Alternate','',items.join('')+txtBlk(rest));
+  }
+
+  // 7) 릴리스
+  if(iRel>=0){const rl=cut(iRel,-1).filter(l=>!/^-{3,}$/.test(l));if(rl.length)out+=sec('Release','',txtBlk(rl));}
+  return out;
+}
+
 function openFpc(){
   if(!pkgPlan)return;
   const P=pkgPlan, rows=fpcChecks(P.cfp,P.ats);
@@ -1985,10 +2214,12 @@ function openFpc(){
   box.querySelector('.fp-body').innerHTML=`
     <table><thead><tr><th>항목</th><th>CFP</th><th>ATS FPL${P.atsPage?' (p.'+P.atsPage+')':''}</th><th>결과</th></tr></thead><tbody>${body}</tbody></table>
     ${P.atsPage?'':'<div class="status warn"><div class="dot"></div>별도 페이지로 된 ATS FPL(COPY OF ATS FPL)을 찾지 못했습니다</div>'}
-    <div class="fp-panes">
-      <div class="fp-pane"><h4>CFP FLIGHT PLAN</h4><pre>${esc(P.cfpTxt)}</pre></div>
-      <div class="fp-pane"><h4>ATS FLIGHT PLAN${P.atsPage?' — p.'+P.atsPage:''}</h4><pre>${P.atsTxt?esc(P.atsTxt):'— 없음 —'}</pre></div>
+    <div class="cf" id="cf-box">
+      <div class="cf-hd"><h4>CFP FLIGHT PLAN</h4><div class="cf-tg"><button class="on" onclick="cfView(false,this)">정리 보기</button><button onclick="cfView(true,this)">원문</button></div></div>
+      <div class="cf-body">${formatCfp(P.cfpTxt,P.cfp)}</div>
+      <pre class="cf-raw">${esc(P.cfpTxt)}</pre>
     </div>
+    <div class="fp-pane"><h4>ATS FLIGHT PLAN${P.atsPage?' — p.'+P.atsPage:''}</h4><pre>${P.atsTxt?esc(P.atsTxt):'— 없음 —'}</pre></div>
     <div class="fp-foot">텍스트 비교 결과는 보조 확인용입니다. 최종 확인은 원문으로 하세요. 항로는 DCT·속도/고도 표기·출발/도착 공항을 빼고 비교합니다.</div>`;
   box.style.display='flex';
 }
