@@ -158,6 +158,15 @@ button:disabled{opacity:.4;cursor:not-allowed;}
 #rawpop .rp-hd::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--cs,var(--accent));flex-shrink:0;}
 #rawpop .rp-x{margin-left:auto;cursor:pointer;color:var(--text-dim);padding:0 4px;font-size:18px;line-height:1;}
 #rawpop .rp-x:hover{color:var(--text);}
+.tag.t-rt{background:rgba(170,90,255,.14);color:#b57bff;border-color:#b57bff;}
+html[data-theme="light"] .tag.t-rt{color:#7a2fd0;border-color:#7a2fd0;background:rgba(122,47,208,.08);}
+mark.rt{font-weight:800;border-radius:3px;padding:0 3px;color:#c99bff;background:rgba(170,90,255,.2);}
+mark.rt.aw{outline:1px solid #b57bff;background:rgba(170,90,255,.1);}
+html[data-theme="light"] mark.rt{color:#6a1fc0;background:rgba(122,47,208,.13);}
+html[data-theme="light"] mark.rt.aw{outline-color:#7a2fd0;background:rgba(122,47,208,.05);}
+.pop-item mark.rt{color:#6a1fc0;background:#efe3ff;}
+.pop-item mark.rt.aw{outline:1px solid #7a2fd0;background:#f7f0ff;}
+.pop-ov .r{background:#efe3ff;color:#6a1fc0;border-color:#7a2fd0;}
 mark.tw{font-weight:800;border-radius:3px;padding:0 3px;background:var(--caution-bg);color:var(--caution);outline:1px solid var(--caution);}
 mark.tw.on{background:var(--ok-bg);color:var(--ok);outline-color:var(--ok);}
 mark.tw.nf{background:var(--accent-bg);color:var(--accent);outline-color:var(--accent);}
@@ -404,7 +413,7 @@ mark.tw.nf{background:var(--accent-bg);color:var(--accent);outline-color:var(--a
           <label>ARR</label><input id="ap-arr" style="flex:0 0 56px;text-transform:uppercase;" maxlength="4" placeholder="ICAO" oninput="onApIcao('arr')">
           <input id="ap-arr-ll" placeholder="34.4273,135.2440 또는 N34 25.6 E135 14.6">
         </div>
-        <div class="fdt"><span class="hint">공항 좌표는 내장 테이블(ARP 기준)에서 자동 입력 · 없는 공항은 직접 입력</span></div>
+        <div class="fdt"><span class="hint">공항 좌표: 내장 테이블(ARP) → 없으면 OurAirports 자동 조회(인터넷 필요, 첫 조회 약 13MB) → 그래도 없으면 직접 입력</span></div>
         <div class="btn-row">
           <button class="bg" onclick="applyAirports()">✓ 공항 적용</button>
         </div>
@@ -1020,6 +1029,40 @@ function routeIntersectsNotam(route,n){
   return false;
 }
 
+// ── CFP 비행경로의 항로·웨이포인트가 NOTAM 본문에 나오면 강조 ─────────────────
+let pRouteTok={aw:new Set(),wp:new Set()}, pRouteRe=null;
+const RT_SKIP=new Set(['TOC','TOD','DCT','SID','STAR','FIR','UIR','RWY','TWY','APP','DEP','ARR','ALT','NIL','UFN','PERM','EST','RTE','FLW','AND','THE']);
+function buildRouteTokens(raw,d){
+  const aw=new Set(),wp=new Set();
+  const dep=d.dep,arr=d.arr;
+  const add=t=>{
+    t=(t||'').toUpperCase().replace(/\/[NKM]\d{3,4}[FAMS]\d{3,4}$/,'');
+    if(!t||t===dep||t===arr||RT_SKIP.has(t)||/^[NKM]\d{3,4}[FAMS]\d{3,4}$/.test(t))return;
+    if(isAirway(t))aw.add(t); else if(/^[A-Z]{2,5}$/.test(t))wp.add(t);
+  };
+  const cfp=parseCfpPlan(cfpPlanText(raw)||raw);
+  if(cfp.routeStr)cfp.routeStr.replace(/\.+/g,' ').split(/\s+/).forEach(add);
+  (d.route||[]).forEach(w=>add(w.name));
+  return{aw,wp};
+}
+function setRouteTokens(t){
+  pRouteTok=t||{aw:new Set(),wp:new Set()};
+  const all=[...pRouteTok.aw,...pRouteTok.wp].sort((a,b)=>b.length-a.length);
+  // 앞뒤가 영문/숫자가 아닐 때만 일치 (NOTAM 번호 A582/26 같은 경우 제외)
+  pRouteRe=all.length?new RegExp('(?<![A-Z0-9/])('+all.join('|')+')(?![A-Z0-9]|\\/\\d)','g'):null;
+}
+function routeMentions(text){
+  if(!pRouteRe||!text)return[];
+  const f=new Set();for(const x of String(text).toUpperCase().matchAll(pRouteRe))f.add(x[1]);
+  return[...f];
+}
+// escape 된 HTML 의 태그 밖 텍스트에서만 강조
+function hlRoute(html){
+  if(!pRouteRe)return html;
+  return html.split(/(<[^>]*>)/).map(p=>p.startsWith('<')?p:p.replace(pRouteRe,t=>`<mark class="rt ${pRouteTok.aw.has(t)?'aw':'wp'}" title="${pRouteTok.aw.has(t)?'비행경로 항로':'비행경로 웨이포인트'}">${t}</mark>`)).join('');
+}
+function rtChips(list){return list.map(t=>`<mark class="rt ${pRouteTok.aw.has(t)?'aw':'wp'}">${t}</mark>`).join(' ');}
+
 // ── E) 본문의 "MMDDhhmm MMDDhhmm" 시간 구간 (예: CDR 경로 가용 시간 12122100 12132100) ──
 const TW_TOK='(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?:[01]\\d|2[0-4])[0-5]\\d';
 const TW_RE=new RegExp('\\b('+TW_TOK+')\\s+('+TW_TOK+')\\b','g');
@@ -1112,6 +1155,8 @@ function overlapBadges(n){
   if(!pRoute.length)b.push(['q','✈ 경로: 비행경로 없음']);
   else if(!geo)b.push(['q','✈ 경로: 구역 정보 없음']);
   else b.push(routeIntersectsNotam(pRoute,n)?['x','✈ 경로 겹침']:['n','✈ 경로 겹침 없음']);
+  const rm=routeMentions(n.raw);
+  if(rm.length)b.push(['r','📍 경로 언급: '+rm.join(' ')]);
   return `<div class="pop-ov">${b.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>`;
 }
 function showAt(latlng,source){
@@ -1124,7 +1169,7 @@ function showAt(latlng,source){
   const join=new RegExp('('+COORD_TOKEN+')\\s*\\n\\s*(?='+COORD_TOKEN+')','g');
   const html=`<div class="pop-hd">이 위치의 NOTAM ${hits.length}건</div>`+hits.map(i=>{
     const n=pNotams[i];
-    return `<div class="pop-item" style="border-color:${PAL[i%PAL.length].stroke}"><b>${n.id||'NOTAM #'+(i+1)}</b>${overlapBadges(n)}<pre>${markTw(esc(n.raw.replace(join,'$1-')),n,pFlight)}</pre></div>`;
+    return `<div class="pop-item" style="border-color:${PAL[i%PAL.length].stroke}"><b>${n.id||'NOTAM #'+(i+1)}</b>${overlapBadges(n)}<pre>${hlRoute(markTw(esc(n.raw.replace(join,'$1-')),n,pFlight))}</pre></div>`;
   }).join('');
   const size=map.getSize(), w=Math.max(220,Math.min(600,size.x-80));
   L.popup({minWidth:w,maxWidth:w,maxHeight:Math.max(180,size.y-120)}).setLatLng(latlng).setContent(html).openOn(map);
@@ -1261,6 +1306,7 @@ function legendHtml(){
     ${row(area(true,true),'BOTH — 시간+경로 겹침','실선 구역 + 빨간 점선 링')}
     ${row(route,'FLIGHT ROUTE')}
     ${row(dot('#40c060'),'DEP')}${row(dot('#ff9040'),'ARR')}
+    ${row(`<svg width="30" height="16" viewBox="0 0 30 16"><rect x="1" y="2" width="28" height="12" rx="3" fill="rgba(170,90,255,.22)"/><text x="15" y="11.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#b57bff" font-family="monospace">WPT</text></svg>`,'AWY/WPT — 본문에 경로 항로·WPT 언급','목록·팝업 원문에서 보라색 강조')}
     <div class="lnote">구역 색은 NOTAM별 구분색입니다 (왼쪽 목록 카드 색과 동일). 목록 카드 왼쪽 띠는 초록=시간, 빨강=경로, 주황=둘 다.</div>`;
 }
 
@@ -1328,9 +1374,61 @@ const AIRPORTS={
   RCNN:[22.9500,120.2060],ZSPD:[31.1434,121.8053],ZSSS:[31.1979,121.3363],VHHH:[22.3080,113.9185],
   RPLL:[14.5086,121.0194]
 };
+// ── 공항 좌표 자동 조회: 내장 테이블에 없으면 OurAirports 공개 데이터(퍼블릭 도메인)에서 찾고 브라우저에 저장 ──
+const OA_URL='https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv';
+const AP_CACHE_KEY='apCacheOA';
+let oaCsv=null; // 세션 동안 한 번만 받음 (Promise<string>)
+let apCache={}; try{apCache=JSON.parse(localStorage.getItem(AP_CACHE_KEY)||'{}');}catch{}
 function resolveAp(icao){
-  const k=(icao||'').toUpperCase(), a=AIRPORTS[k];
-  return a?{icao:k,lat:a[0],lon:a[1]}:null;
+  const k=(icao||'').toUpperCase(), a=AIRPORTS[k]||apCache[k];
+  return a?{icao:k,lat:a[0],lon:a[1],src:AIRPORTS[k]?'내장':'OurAirports',name:a[2]||''}:null;
+}
+function csvLine(l){
+  const out=[];let cur='',q=false;
+  for(let i=0;i<l.length;i++){const c=l[i];
+    if(q){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true; else if(c===','){out.push(cur);cur='';} else cur+=c;}
+  out.push(cur);return out;
+}
+// codes 중 좌표를 모르는 것만 조회 → {found:[...], missing:[...]} (네트워크 오류는 throw)
+async function lookupAirports(codes){
+  codes=[...new Set(codes.map(c=>(c||'').trim().toUpperCase()).filter(c=>/^[A-Z][A-Z0-9]{3}$/.test(c)&&!resolveAp(c)))];
+  if(!codes.length)return{found:[],missing:[]};
+  if(!oaCsv)oaCsv=fetch(OA_URL).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).catch(e=>{oaCsv=null;throw e;});
+  const txt=await oaCsv, found=[], missing=[];
+  for(const c of codes){
+    let best=null,rank=9,i=0;
+    while((i=txt.indexOf('"'+c+'"',i))>=0){
+      const st=txt.lastIndexOf('\n',i)+1, en=txt.indexOf('\n',i);
+      const f=csvLine(txt.slice(st,en<0?undefined:en).replace(/\r$/,''));
+      i=en<0?txt.length:en;
+      if(f.length<15||f[2]==='closed')continue;
+      const r=f[12]===c?0:f[1]===c?1:f[14]===c?2:9; // icao_code > ident > gps_code
+      if(r<rank&&isFinite(parseFloat(f[4]))&&isFinite(parseFloat(f[5]))){rank=r;best=f;}
+    }
+    if(best){apCache[c]=[+parseFloat(best[4]).toFixed(4),+parseFloat(best[5]).toFixed(4),best[3]];found.push(c);}
+    else missing.push(c);
+  }
+  try{localStorage.setItem(AP_CACHE_KEY,JSON.stringify(apCache));}catch{}
+  return{found,missing};
+}
+// 경로 파싱 후 DEP/ARR 좌표가 없으면 자동 조회해 경로에 붙임
+async function autoResolveRouteAirports(){
+  const {dep,arr}=pRouteInfo;
+  const need=[[dep,pDep],[arr,pArr]].filter(([c,p])=>c&&!p&&!resolveAp(c)).map(([c])=>c);
+  if(!need.length)return;
+  setFSt('',`${need.join(', ')} 좌표 조회 중 (OurAirports)…`);
+  let res;
+  try{res=await lookupAirports(need);}
+  catch(e){setFSt('warn',`공항 좌표 자동 조회 실패 (${e.message}, 인터넷 확인) — ${need.join(', ')} 좌표 직접 입력`);return;}
+  if(pRouteInfo.dep!==dep||pRouteInfo.arr!==arr)return; // 그 사이 경로가 바뀜
+  pDep=pDep||resolveAp(dep); pArr=pArr||resolveAp(arr);
+  buildRoute(); fillAirportFields();
+  document.getElementById('ff-wp').textContent=`${pRoute.length} pts`;
+  render(false);
+  const f=res.found.map(c=>`${c}(${apCache[c][2]||''})`);
+  setFSt(res.missing.length?'warn':'ok',`${pRoute.length} 포인트 — ${dep||'?'}→${arr||'?'}`+(f.length?` · OurAirports 좌표 적용: ${f.join(', ')}`:'')+(res.missing.length?` · ${res.missing.join(', ')} 찾지 못함 — 직접 입력`:''));
+  updateHighlightStatus();
 }
 // CFP 웨이포인트 앞뒤에 출발/도착 공항을 붙여 pRoute 구성 (이미 공항 지점이 있으면 중복 추가 안 함)
 function buildRoute(){
@@ -1360,10 +1458,23 @@ function fillAirportFields(){
   document.getElementById('ap-arr-ll').value=apLL(pArr)||(last&&last.name===arr?apLL(last):'');
 }
 function onApIcao(k){
-  const a=resolveAp(document.getElementById('ap-'+k).value);
-  document.getElementById('ap-'+k+'-ll').value=apLL(a);
+  const inp=document.getElementById('ap-'+k), ll=document.getElementById('ap-'+k+'-ll');
+  const code=inp.value.trim().toUpperCase(), a=resolveAp(code);
+  ll.value=apLL(a); ll.title=a?`${a.src}${a.name?' · '+a.name:''}`:'';
+  if(a||code.length!==4)return;
+  ll.placeholder='좌표 조회 중 (OurAirports)…';
+  lookupAirports([code]).then(()=>{
+    if(inp.value.trim().toUpperCase()!==code)return;
+    const b=resolveAp(code); ll.value=apLL(b); ll.title=b?`${b.src}${b.name?' · '+b.name:''}`:'';
+    ll.placeholder=b?'':`${code} 찾지 못함 — 직접 입력`;
+  }).catch(()=>{ll.placeholder='자동 조회 실패 (인터넷 확인) — 직접 입력';});
 }
-function applyAirports(){
+async function applyAirports(){
+  const codes=['dep','arr'].filter(k=>!document.getElementById('ap-'+k+'-ll').value.trim()).map(k=>document.getElementById('ap-'+k).value);
+  if(codes.some(c=>c.trim()&&!resolveAp(c))){
+    setFSt('','공항 좌표 조회 중 (OurAirports)…');
+    try{await lookupAirports(codes);}catch(e){}
+  }
   const out={};
   for(const k of ['dep','arr']){
     const icao=document.getElementById('ap-'+k).value.trim().toUpperCase();
@@ -1398,6 +1509,7 @@ function hlTags(hl){
   if(hl.time&&hl.x)t.push('<span class="tag t-both">TIME+ROUTE</span>');
   else if(hl.time)t.push('<span class="tag t-time">TIME</span>');
   else if(hl.x)t.push('<span class="tag t-x">ROUTE</span>');
+  if(hl.rt)t.push('<span class="tag t-rt" title="비행경로의 항로·웨이포인트가 본문에 나옴">AWY/WPT</span>');
   return `<span class="card-tags">${t.join('')}</span>`;
 }
 
@@ -1430,7 +1542,8 @@ function renderCards(notams,hlMap){
         ${n.type==='CIRCLE'&&n.radNm?`<div class="cr"><span class="ck">반경</span><span class="cv">${radLabel(n)}</span></div>`:''}
         ${n.exclNote?`<div class="cr"><span class="ck">제외</span><span class="cv">${esc(n.exclNote)}</span></div>`:''}
         ${n.type==='CORRIDOR'&&n.buf?`<div class="cr"><span class="ck">완충</span><span class="cv">${n.buf} NM EITHER SIDE</span></div>`:''}
-        ${n.desc?`<div class="cr"><span class="ck">내용</span><span class="cv" style="color:var(--text-dim);">${n.desc.slice(0,100)}${n.desc.length>100?'…':''}</span></div>`:''}
+        ${n.desc?`<div class="cr"><span class="ck">내용</span><span class="cv" style="color:var(--text-dim);">${hlRoute(esc(n.desc.slice(0,100)))}${n.desc.length>100?'…':''}</span></div>`:''}
+        ${(m=>m.length?`<div class="cr"><span class="ck">경로 언급</span><span class="cv">${rtChips(m)}</span></div>`:'')(routeMentions(n.raw))}
         ${n.coords.length?`<div class="ccoords">${coordsHtml}${more}</div>`:''}
       </div>
     </div>`;
@@ -1445,7 +1558,7 @@ function showRaw(i){
   pop.style.setProperty('--cs',PAL[i%PAL.length].stroke);
   pop.querySelector('.rp-t').textContent=n.id||'NOTAM #'+(i+1);
   const pre=pop.querySelector('pre');
-  pre.innerHTML=markTw(esc(n.raw),n,pFlight); pre.scrollTop=0;
+  pre.innerHTML=hlRoute(markTw(esc(n.raw),n,pFlight)); pre.scrollTop=0;
   pop.querySelectorAll('.pop-ov').forEach(e=>e.remove());
   pre.insertAdjacentHTML('beforebegin',overlapBadges(n));
   pop.style.display='flex';
@@ -1491,7 +1604,7 @@ function computeHighlights(){
     const hasGeo=n.type!=='UNKNOWN'&&n.coords.length>0;
     const time=pFlight?timeOverlap(pFlight,n):false;
     const x=pRoute.length&&hasGeo?routeIntersectsNotam(pRoute,n):false;
-    map2[i]={time,x};
+    map2[i]={time,x,rt:routeMentions(n.raw).length>0};
   });
   return map2;
 }
@@ -1578,6 +1691,7 @@ function genRoute(){
   }
   pBase=d.route;
   pRouteInfo={flight:d.flight,dep:d.dep,arr:d.arr};
+  setRouteTokens(buildRouteTokens(raw,d));
   pDep=resolveAp(d.dep); pArr=resolveAp(d.arr);
   buildRoute();
   // build flight time
@@ -1598,6 +1712,7 @@ function genRoute(){
   const miss=[d.dep&&!pDep&&!(pBase[0]&&pBase[0].name===d.dep)?d.dep:null,d.arr&&!pArr&&!(pBase[pBase.length-1]&&pBase[pBase.length-1].name===d.arr)?d.arr:null].filter(Boolean);
   setFSt(miss.length?'warn':'ok',`${pRoute.length} 포인트 — ${d.dep||'?'}→${d.arr||'?'}${pFlight?' · 시간 추출됨':' · 시간 미추출'}${miss.length?' · '+miss.join(', ')+' 좌표 직접 입력 필요':''}`);
   updateHighlightStatus();
+  if(miss.length)autoResolveRouteAirports();
 }
 
 function fillFlightBox(d){
@@ -1659,7 +1774,7 @@ function clearFlightTime(){
 
 function clrRoute(){
   document.getElementById('fi').value='';
-  pRoute=[]; pBase=[]; pDep=pArr=null; pRouteInfo={}; pFlight=null;
+  pRoute=[]; pBase=[]; pDep=pArr=null; pRouteInfo={}; pFlight=null; setRouteTokens(null);
   ['ap-dep','ap-arr','ap-dep-ll','ap-arr-ll'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fbox').style.display='none';
   render(false);
@@ -1850,11 +1965,16 @@ function parseSched(d){
   const r={ranges:[],dom:[],wd:null,h24:false,unknown:false};
   let t=' '+d.toUpperCase().replace(/,/g,' ')+' ';
   t=t.replace(/\b(DLY|DAILY|EVERY\s*DAY|AND|ON)\b/g,' ');
-  t=t.replace(/\b(\d{4})\s*(?:-|\/|TO)\s*(\d{4})\b/g,(_,a,b)=>{
+  // "2100-0900(NEXT DAY)", "2100 TO 0900 FLW DAY", "2100-0900(+1)" 등: 끝 시각이 다음날
+  const NEXTDAY='\\(?\\s*(?:(?:OF\\s+)?THE\\s+)?(?:NEXT|FLW|FOLLOWING)\\s*DAY\\s*\\)?|\\(?\\s*D?\\s*\\+\\s*1\\s*\\)?';
+  t=t.replace(new RegExp('\\b(\\d{4})\\s*(?:-|\\/|TO)\\s*(\\d{4})\\b\\s*('+NEXTDAY+')?','g'),(_,a,b,nd)=>{
     const h1=+a.slice(0,2),m1=+a.slice(2),h2=+b.slice(0,2),m2=+b.slice(2);
     if(h1>24||h2>24||m1>59||m2>59){r.unknown=true;return ' ';}
-    r.ranges.push([h1*60+m1,h2*60+m2]);return ' ';
+    const s0=h1*60+m1; let e0=h2*60+m2;
+    if(nd&&e0>s0)e0+=1440; // 표기상 다음날인데 시각이 더 늦으면(예: 0900-1000 NEXT DAY) 하루+를 더함
+    r.ranges.push([s0,e0]);return ' ';
   });
+  t=t.replace(new RegExp(NEXTDAY,'g'),' '); // 범위와 떨어져 남은 NEXT DAY 표기 제거
   if(/\bH24\b/.test(t)){r.h24=true;t=t.replace(/\bH24\b/g,' ');}
   let mon=null;
   for(const tok of t.trim().split(/\s+/).filter(Boolean)){
@@ -1887,7 +2007,7 @@ function describeSched(s){
   }
   if(s.wd){const nm=['일','월','화','수','목','금','토'];parts.push([...s.wd].sort().map(i=>nm[i]).join('·')+'요일');}
   if(!s.dom.length&&!s.wd)parts.push('매일');
-  parts.push(s.h24||!s.ranges.length?'종일':s.ranges.map(([a,b])=>`${hm(a)}~${hm(b)}Z${b<=a?'(익일)':''}`).join(', '));
+  parts.push(s.h24||!s.ranges.length?'종일':s.ranges.map(([a,b])=>`${hm(a)}~${hm(b)}Z${b<=a||b>=1440?'(익일)':''}`).join(', '));
   return parts.join(' ');
 }
 function schedHits(s,effS,effE,ws,we){
@@ -1952,8 +2072,8 @@ function renderEra(){
     const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
     const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
         <div class="ec-hd"><span class="sec${/COMPANY/.test(n.sec)?' co':''}">${esc(all?n.sec:n.key)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
-        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span></div>
-        <pre>${markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win)}</pre>
+        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
+        <pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
       </div>`).join('');
     html+=`<section>
       <div class="apt-hd"><h3>${a.icao}${a.iata?' · '+a.iata:''}</h3><span class="nm">${esc(a.name)}</span>
@@ -2042,8 +2162,8 @@ function renderApn(){
     const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
     const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
         <div class="ec-hd"><span class="sec${n.co?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
-        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span></div>
-        <pre>${markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win)}</pre>
+        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
+        <pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
       </div>`).join('');
     const winTxt=win?`판정 ${fmtZ(win.start)} – ${fmtZ(win.end)}${mode==='ap'?(a.tag==='DEP'?' (ETD 기준)':' (ETA 기준)'):''}`:'';
     html+=`<section>
