@@ -1913,6 +1913,9 @@ const MON_NM=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV',
 const WDAY={SUN:0,MON:1,TUE:2,WED:3,THU:4,FRI:5,SAT:6};
 
 function parseEra(all){
+  // NOTAM PACKAGE 1(DEP/DEST/ALTN 참조용)과 2(ERA) 구간만, 각각 END 줄 직전까지
+  const secs=[pkgSection(all,1),pkgSection(all,2)].filter(x=>x!==null);
+  if(secs.length)all=secs.join('\n');
   const blocks=[];
   const hs=[...all.matchAll(ERA_APT_HDR)];
   hs.forEach((m,k)=>{
@@ -2093,11 +2096,8 @@ const APN_ROLE_ORDER={DEP:0,DEST:1,ALTN:2};
 let pkgApn=null;
 
 function parseApn(all){
-  const s=all.search(/KOREAN AIR NOTAM PACKAGE\s*1\b/i);
-  if(s<0)return null;
-  let pkg=all.slice(s);
-  const e=pkg.search(/END OF KOREAN AIR NOTAM PACKAGE\s*1\b|KOREAN AIR NOTAM PACKAGE\s*2\b/i);
-  if(e>0)pkg=pkg.slice(0,e);
+  const pkg=pkgSection(all,1);
+  if(pkg===null)return null;
   const hs=[...pkg.matchAll(ERA_APT_HDR)].filter(m=>APN_ROLE_ORDER[m[1]]!==undefined);
   return hs.map((m,k)=>{
     const st=m.index+m[0].length;
@@ -2401,18 +2401,26 @@ function cleanNotam(t){
   return i<0?'':lines.slice(i).join('\n').trim();
 }
 
+// "KOREAN AIR NOTAM PACKAGE n" 머리글부터 "END OF KOREAN AIR NOTAM PACKAGE n ..." 줄 직전까지 (없으면 null)
+// END 줄이 없으면 다음 패키지 머리글 직전까지, 그것도 없으면 fallback 위치(FPL 사본 등)까지
+function pkgSection(all,n,fallback){
+  const s=all.search(new RegExp('(?<!END OF\\s*)KOREAN AIR NOTAM PACKAGE\\s*'+n+'\\b','i'));
+  if(s<0)return null;
+  let body=all.slice(s);
+  let e=body.search(new RegExp('END OF KOREAN AIR NOTAM PACKAGE\\s*'+n+'\\b','i'));
+  if(e<0)e=body.slice(1).search(/(?<!END OF\s*)KOREAN AIR NOTAM PACKAGE\s*\d/i)+1||-1;
+  if(e<=0&&fallback)e=body.search(fallback);
+  return e>0?body.slice(0,e):body;
+}
+
 function splitPackage(all){
   let end=all.search(/END OF JEPPESEN DATAPLAN/i);
   if(end<0)end=all.search(/WEATHER BRIEFING|KOREAN AIR NOTAM PACKAGE/i);
   const cfp=(end>=0?all.slice(0,end):all).trim();
   let notam='';
-  const s=all.search(/KOREAN AIR NOTAM PACKAGE\s*3\b/i);
-  if(s>=0){
-    let body=all.slice(s);
-    const e=body.search(/^\s*\(FPL-|\* COPY OF ATS FPL/m); // 뒤쪽 FPL 사본 이전까지
-    if(e>=0)body=body.slice(0,e);
-    notam=cleanNotam(body);
-  }
+  // 끝: "END OF KOREAN AIR NOTAM PACKAGE 3 ..." 줄 직전까지만 (END 줄이 없으면 FPL 사본 이전까지)
+  const body=pkgSection(all,3,/^\s*\(FPL-|\* COPY OF ATS FPL/m);
+  if(body!==null)notam=cleanNotam(body);
   return{cfp,notam};
 }
 
