@@ -278,54 +278,54 @@ mark.tw.nf{background:var(--accent-bg);color:var(--accent);outline-color:var(--a
 #fpc .cf-txt{margin:0;white-space:pre-wrap;font:12px/1.6 var(--mono);color:var(--text-dim);}
 
 /* ERA Check */
-:is(#era,#apn,#wx){position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;z-index:4000;padding:16px;}
-:is(#era,#apn,#wx,.ap-pop) .er-box{width:min(1180px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:6px;box-shadow:var(--shadow);overflow:hidden;}
-:is(#era,#apn,#wx,.ap-pop) .er-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--border);}
-:is(#era,#apn,#wx,.ap-pop) .er-hd b{font:700 16px var(--cond);color:var(--text);}
-:is(#era,#apn,#wx,.ap-pop) .er-win{font:600 12.5px var(--mono);color:var(--text-dim);}
-:is(#era,#apn,#wx,.ap-pop) .er-ctl{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:12.5px;color:var(--text-dim);}
-:is(#era,#apn,#wx,.ap-pop) .er-ctl select{font:12px var(--mono);background:var(--input);color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:3px 6px;}
-:is(#era,#apn,#wx,.ap-pop) .er-ctl label{display:flex;align-items:center;gap:5px;cursor:pointer;}
-:is(#era,#apn,#wx,.ap-pop) .er-x{cursor:pointer;color:var(--text-dim);font-size:20px;padding:0 4px;}
-:is(#era,#apn,#wx,.ap-pop) .er-x:hover{color:var(--text);}
-:is(#era,#apn,#wx,.ap-pop) .er-body{overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:18px;}
-:is(#era,#apn,#wx,.ap-pop) .apt-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:6px;margin-bottom:10px;}
-:is(#era,#apn,#wx,.ap-pop) .apt-hd h3{font:700 17px var(--mono);color:var(--text);}
-:is(#era,#apn,#wx,.ap-pop) .apt-hd .nm{font-size:13px;color:var(--text-dim);}
-:is(#era,#apn,#wx,.ap-pop) .apt-hd .src{font:11.5px var(--mono);color:var(--text-faint);margin-left:auto;}
-:is(#era,#apn,#wx,.ap-pop) .role{font:700 11px var(--mono);padding:1px 6px;border-radius:3px;border:1px solid var(--border2);color:var(--text-dim);}
-:is(#era,#apn,#wx,.ap-pop) .role.era{border-color:var(--accent);color:var(--accent);}
-:is(#era,#apn,#wx,.ap-pop) .cnt{font:700 11.5px var(--mono);padding:1px 7px;border-radius:3px;}
-:is(#era,#apn,#wx,.ap-pop) .cnt.y{background:var(--warn-bg);color:var(--warn);} :is(#era,#apn,#wx,.ap-pop) .cnt.n{background:var(--tok);color:var(--text-dim);} :is(#era,#apn,#wx,.ap-pop) .cnt.q{background:var(--caution-bg);color:var(--caution);}
-:is(#era,#apn,#wx,.ap-pop) .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;}
-:is(#era,#apn,#wx,.ap-pop) .ec{border:1px solid var(--border);border-left:5px solid var(--text-faint);border-radius:5px;background:var(--panel2);display:flex;flex-direction:column;}
-:is(#era,#apn,#wx,.ap-pop) .ec.yes{border-left-color:var(--warn);background:var(--warn-bg);}
-:is(#era,#apn,#wx,.ap-pop) .ec.na{border-left-color:var(--caution);}
-:is(#era,#apn,#wx,.ap-pop) .ec.no{opacity:.72;}
-:is(#era,#apn,#wx,.ap-pop) .ec-hd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);}
-:is(#era,#apn,#wx,.ap-pop) .sec{font:700 11px var(--mono);padding:1px 6px;border-radius:3px;background:var(--accent);color:var(--accent-ink);}
-:is(#era,#apn,#wx,.ap-pop) .ec-id{font:700 13px var(--mono);color:var(--text);}
-:is(#era,#apn,#wx,.ap-pop) .st{margin-left:auto;font:700 12px var(--cond);padding:2px 8px;border-radius:3px;white-space:nowrap;border:1px solid;}
-:is(#era,#apn,#wx,.ap-pop) .st.yes{color:var(--warn);border-color:var(--warn);}
-:is(#era,#apn,#wx,.ap-pop) .st.no{color:var(--text-dim);border-color:var(--border2);}
-:is(#era,#apn,#wx,.ap-pop) .st.na{color:var(--caution);border-color:var(--caution);}
-:is(#era,#apn,#wx,.ap-pop) .ec-meta{padding:7px 10px 0;font:12px var(--mono);color:var(--text-dim);display:flex;flex-direction:column;gap:2px;}
-:is(#era,#apn,#wx,.ap-pop) .ec-meta .why{color:var(--text);font-weight:500;}
-:is(#era,#apn,#wx,.ap-pop) .ec-meta .why.yes{color:var(--warn);} :is(#era,#apn,#wx,.ap-pop) .ec-meta .why.na{color:var(--caution);}
-:is(#era,#apn,#wx,.ap-pop) .ec pre{margin:0;padding:8px 10px 10px;white-space:pre-wrap;word-break:break-word;font:12px/1.6 var(--mono);color:var(--text);}
-:is(#era,#apn,#wx,.ap-pop) .empty{font:12.5px var(--mono);color:var(--text-faint);padding:6px 2px;}
-:is(#era,#apn,#wx,.ap-pop) .er-foot{font-size:12px;color:var(--text-faint);}
+:is(#era,#apn,#fir,#wx){position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;z-index:4000;padding:16px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-box{width:min(1180px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:6px;box-shadow:var(--shadow);overflow:hidden;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--border);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-hd b{font:700 16px var(--cond);color:var(--text);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-win{font:600 12.5px var(--mono);color:var(--text-dim);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-ctl{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:12.5px;color:var(--text-dim);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-ctl select{font:12px var(--mono);background:var(--input);color:var(--text);border:1px solid var(--border2);border-radius:4px;padding:3px 6px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-ctl label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-x{cursor:pointer;color:var(--text-dim);font-size:20px;padding:0 4px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-x:hover{color:var(--text);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-body{overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:18px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .apt-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--border);padding-bottom:6px;margin-bottom:10px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .apt-hd h3{font:700 17px var(--mono);color:var(--text);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .apt-hd .nm{font-size:13px;color:var(--text-dim);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .apt-hd .src{font:11.5px var(--mono);color:var(--text-faint);margin-left:auto;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .role{font:700 11px var(--mono);padding:1px 6px;border-radius:3px;border:1px solid var(--border2);color:var(--text-dim);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .role.era{border-color:var(--accent);color:var(--accent);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .cnt{font:700 11.5px var(--mono);padding:1px 7px;border-radius:3px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .cnt.y{background:var(--warn-bg);color:var(--warn);} :is(#era,#apn,#fir,#wx,.ap-pop) .cnt.n{background:var(--tok);color:var(--text-dim);} :is(#era,#apn,#fir,#wx,.ap-pop) .cnt.q{background:var(--caution-bg);color:var(--caution);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec{border:1px solid var(--border);border-left:5px solid var(--text-faint);border-radius:5px;background:var(--panel2);display:flex;flex-direction:column;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec.yes{border-left-color:var(--warn);background:var(--warn-bg);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec.na{border-left-color:var(--caution);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec.no{opacity:.72;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec-hd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .sec{font:700 11px var(--mono);padding:1px 6px;border-radius:3px;background:var(--accent);color:var(--accent-ink);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec-id{font:700 13px var(--mono);color:var(--text);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .st{margin-left:auto;font:700 12px var(--cond);padding:2px 8px;border-radius:3px;white-space:nowrap;border:1px solid;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .st.yes{color:var(--warn);border-color:var(--warn);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .st.no{color:var(--text-dim);border-color:var(--border2);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .st.na{color:var(--caution);border-color:var(--caution);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec-meta{padding:7px 10px 0;font:12px var(--mono);color:var(--text-dim);display:flex;flex-direction:column;gap:2px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec-meta .why{color:var(--text);font-weight:500;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec-meta .why.yes{color:var(--warn);} :is(#era,#apn,#fir,#wx,.ap-pop) .ec-meta .why.na{color:var(--caution);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec pre{margin:0;padding:8px 10px 10px;white-space:pre-wrap;word-break:break-word;font:12px/1.6 var(--mono);color:var(--text);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .empty{font:12.5px var(--mono);color:var(--text-faint);padding:6px 2px;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .er-foot{font-size:12px;color:var(--text-faint);}
 /* DEP/ARR/ALT AP NOTAM */
 #apn .role.DEP{border-color:var(--ok);color:var(--ok);}
 #apn .role.DEST{border-color:var(--accent);color:var(--accent);}
 #apn .role.ALTN{border-color:var(--caution);color:var(--caution);}
-#apn .apwin{font:600 12px var(--mono);color:var(--text-dim);}
-#apn .apinfo{margin:0 0 10px;padding:7px 10px;border:1px dashed var(--border2);border-radius:4px;white-space:pre-wrap;font:11.5px/1.55 var(--mono);color:var(--text-dim);}
-#apn .sec{white-space:nowrap;}
-:is(#era,#apn,#wx,.ap-pop) .sec.co{background:var(--caution);}
-#apn details{margin-top:8px;font:12px var(--mono);color:var(--text-dim);}
-#apn details summary{cursor:pointer;color:var(--text-faint);}
-#apn details pre{margin:6px 0 0;white-space:pre-wrap;font:11.5px/1.55 var(--mono);color:var(--text-dim);}
+:is(#apn,#fir) .apwin{font:600 12px var(--mono);color:var(--text-dim);}
+:is(#apn,#fir) .apinfo{margin:0 0 10px;padding:7px 10px;border:1px dashed var(--border2);border-radius:4px;white-space:pre-wrap;font:11.5px/1.55 var(--mono);color:var(--text-dim);}
+:is(#apn,#fir) .sec{white-space:nowrap;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .sec.co{background:var(--caution);}
+:is(#apn,#fir) details{margin-top:8px;font:12px var(--mono);color:var(--text-dim);}
+:is(#apn,#fir) details summary{cursor:pointer;color:var(--text-faint);}
+:is(#apn,#fir) details pre{margin:6px 0 0;white-space:pre-wrap;font:11.5px/1.55 var(--mono);color:var(--text-dim);}
 /* Weather Check */
 #wx .role.DEP{border-color:var(--ok);color:var(--ok);}
 #wx .role.DEST{border-color:var(--accent);color:var(--accent);}
@@ -441,6 +441,9 @@ html[data-theme="light"]{--off-sea:#c9dfee;--off-land:#f4f1ea;--off-coast:#7e9bb
       <div class="btn-row">
         <button class="bp" id="era-btn" disabled onclick="openEra()" title="PDF를 먼저 여세요">🛬 NOTAM PACK 2</button>
       </div>
+      <div class="btn-row">
+        <button class="bp" id="fir-btn" disabled onclick="openFir()" title="PDF를 먼저 여세요">🗺 NOTAM PACK 3</button>
+      </div>
 
       <div>
         <div class="lbl">NOTAM Raw Input <span class="sub">— 원문 붙여넣기</span></div>
@@ -543,6 +546,16 @@ html[data-theme="light"]{--off-sea:#c9dfee;--off-land:#f4f1ea;--off-coast:#7e9bb
           <label>여유 <select id="apn-mg" onchange="renderApn()"><option value="0">0분</option><option value="30">±30분</option><option value="60" selected>±1시간</option><option value="120">±2시간</option></select></label>
           <label><input type="checkbox" id="apn-only" onchange="renderApn()"> 해당만 보기</label>
           <span class="er-x" onclick="closeApn()" title="닫기 (ESC)">✕</span>
+        </div>
+      </div>
+      <div class="er-body"></div>
+    </div></div>
+    <div id="fir" onclick="if(event.target===this)closeFir()"><div class="er-box">
+      <div class="er-hd"><b>NOTAM PACK 3 · FIR</b><span class="er-win"></span>
+        <div class="er-ctl">
+          <label>판정 여유 <select id="fir-mg" onchange="renderFir()"><option value="0">0분</option><option value="30">±30분</option><option value="60">±1시간</option><option value="120">±2시간</option></select></label>
+          <label><input type="checkbox" id="fir-only" onchange="renderFir()"> 해당만 보기</label>
+          <span class="er-x" onclick="closeFir()" title="닫기 (ESC)">✕</span>
         </div>
       </div>
       <div class="er-body"></div>
@@ -2643,6 +2656,48 @@ function wxEnrToggle(d){
   if(wxEnrOpen&&wxKey()&&!wxLiveBusy&&wxAirports().enr.some(a=>!wxLive[a.icao]))fetchWxLive();
 }
 
+// ── NOTAM PACKAGE 3 (FIR) 팝업 — PACK 1·2와 같은 섹션 분류·시간 판정 ─────────────
+const FIR_HDR=/^\s*\[FIR\]\s*([A-Z]{4})\s*\/?\s*(.*)$/gm;
+let pkgFir=null;
+function parseFir(all){
+  const pkg=pkgSection(all,3,/^\s*\(FPL-|\* COPY OF ATS FPL/m);
+  if(pkg===null)return null;
+  const hs=[...pkg.matchAll(FIR_HDR)];
+  return hs.map((m,k)=>({icao:m[1],name:(m[2]||'').trim(),
+    ...apnSections(pkg.slice(m.index+m[0].length,k+1<hs.length?hs[k+1].index:pkg.length))}));
+}
+function openFir(){document.getElementById('fir').style.display='flex';renderFir();}
+function closeFir(){document.getElementById('fir').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFir();});
+function renderFir(){
+  const box=document.getElementById('fir'), body=box.querySelector('.er-body');
+  const only=document.getElementById('fir-only').checked, mg=+document.getElementById('fir-mg').value||0;
+  const win=pFlight&&pFlight.start&&pFlight.end?{start:new Date(pFlight.start.getTime()-mg*6e4),end:new Date(pFlight.end.getTime()+mg*6e4)}:null;
+  box.querySelector('.er-win').textContent=win?`판정 구간 ${fmtZ(win.start)} – ${fmtZ(win.end)}${mg?` (ETD/ETA ±${mg}분)`:' (ETD–ETA)'}`:'비행시간 없음';
+  if(!pkgFir||!pkgFir.length){body.innerHTML='<div class="status warn"><div class="dot"></div>PDF에서 NOTAM PACKAGE 3의 FIR 구역을 찾지 못했습니다</div>';return;}
+  const lbl={yes:'비행시간 해당',no:'해당 없음',na:'확인 필요'}, order={yes:0,na:1,no:2};
+  let html=win?'':'<div class="status warn"><div class="dot"></div>비행시간이 없어 해당 여부를 판정할 수 없습니다. 경로 파싱 후 비행시간(ETD/ETA)을 확인하세요.</div>';
+  for(const a of pkgFir){
+    const rows=a.items.map((n,i)=>({n,i,r:eraStatus(n,win)}));
+    const c={yes:0,no:0,na:0};rows.forEach(x=>c[x.r.st]++);
+    const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
+    const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
+        <div class="ec-hd"><span class="sec${n.co?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
+        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
+        <pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
+      </div>`).join('');
+    html+=`<section>
+      <div class="apt-hd"><span class="role era">FIR</span><h3>${a.icao}</h3><span class="nm">${esc(a.name)}</span>
+        <span class="cnt y">해당 ${c.yes}</span><span class="cnt q">확인 ${c.na}</span><span class="cnt n">해당 없음 ${c.no}</span></div>
+      ${a.info?`<pre class="apinfo">${esc(a.info)}</pre>`:''}
+      ${a.items.length?(cards?`<div class="grid">${cards}</div>`:'<div class="empty">비행시간에 해당하는 NOTAM 없음</div>'):'<div class="empty">NOTAM 없음</div>'}
+      ${a.extra.length?`<details><summary>기타 정보 (${a.extra.map(x=>esc(x.sec)).join(', ')})</summary>${a.extra.map(x=>`<pre><b>◼ ${esc(x.sec)}</b>\n${esc(x.text)}</pre>`).join('')}</details>`:''}
+    </section>`;
+  }
+  html+='<div class="er-foot">NOTAM PACKAGE 3의 FIR별 NOTAM(컴퍼니 어드바이저리 포함)을 유효기간, D) 일일 시간대, E) 본문 시간 구간(UTC)으로 비행 구간과 비교한 결과입니다. 시간만으로 판정하며 경로와의 겹침은 지도에서 확인하세요. 해석이 어려운 시간대는 "확인 필요"로 표시되며, 최종 확인은 원문으로 하세요.</div>';
+  body.innerHTML=html;
+}
+
 // ── 지도 공항 마커: NOTAM PACKAGE 1(DEP/DEST/ALTN) · 2(ERA) 공항 → 클릭 시 METAR·TAF·NOTAM 팝업 ──
 map.createPane('apPane');map.getPane('apPane').style.zIndex=640;
 const apLayer=L.layerGroup().addTo(map);
@@ -3013,7 +3068,7 @@ async function loadPdf(file){
   document.getElementById('pdf-name').textContent=file.name;
   setPSt('','PDF 텍스트 추출 중…');
   let all,pages;
-  pkgPlan=null; pkgEra=null; pkgApn=null; pkgWx=null; wxLive={}; apList=[]; apLayer.clearLayers(); map.closePopup(); document.getElementById('wx-btn').disabled=true; document.getElementById('fpc-btn').disabled=true; document.getElementById('era-btn').disabled=true; document.getElementById('apn-btn').disabled=true;
+  pkgPlan=null; pkgEra=null; pkgApn=null; pkgFir=null; pkgWx=null; wxLive={}; apList=[]; apLayer.clearLayers(); map.closePopup(); document.getElementById('wx-btn').disabled=true; document.getElementById('fpc-btn').disabled=true; document.getElementById('era-btn').disabled=true; document.getElementById('apn-btn').disabled=true; document.getElementById('fir-btn').disabled=true;
   try{({text:all,pages}=await pdfToText(file));}catch(e){setPSt('err','PDF 읽기 실패: '+e.message);return;}
   if(all.trim().length<200){setPSt('err','PDF에서 텍스트를 찾지 못했습니다 (스캔 이미지 PDF는 지원하지 않음)');return;}
   const {cfp,notam}=splitPackage(all);
@@ -3032,6 +3087,8 @@ async function loadPdf(file){
   refreshAirports();
   pkgWx=parseWx(all);
   const wb=document.getElementById('wx-btn'); wb.disabled=false; wb.title=pkgWx?'PDF TAF/METAR '+[...new Set(pkgWx.map(r=>r.icao))].length+'개 공항 + 실시간 조회':'PDF에 WEATHER BRIEFING 없음 — 실시간 조회 가능';
+  pkgFir=parseFir(all);
+  const frb=document.getElementById('fir-btn'); frb.disabled=false; frb.title=pkgFir&&pkgFir.length?'FIR: '+pkgFir.map(a=>a.icao+' '+a.items.length+'건').join(' · '):'NOTAM PACKAGE 3 FIR 없음';
   const eb=document.getElementById('era-btn'); eb.disabled=false; eb.title=pkgEra.length?'ERA: '+pkgEra.map(a=>a.icao).join(' '):'NOTAM 2(ERA) 공항 없음';
   const atsNote=pkgPlan&&pkgPlan.atsPage?` · ATS FPL p.${pkgPlan.atsPage}`:' · ATS FPL 페이지 없음';
   setPSt(nw&&nn&&pkgPlan&&pkgPlan.atsPage?'ok':'warn',`CFP 웨이포인트 ${nw}개 · NOTAM Package 3 ${nn}개 추출`+(nw?'':' · CFP 경로 못 찾음')+(nn?'':' · NOTAM 못 찾음')+atsNote);
