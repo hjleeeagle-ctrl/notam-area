@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOTAM + FLIGHT Visualizer · RKRR v6.0</title>
+<title>NOTAM + FLIGHT Visualizer · RKRR v7.0</title>
 <script>
 // 화면 모드: auto(OS 설정 따름) / light(주간) / dark(야간)
 (function(){
@@ -426,8 +426,8 @@ html[data-theme="light"]{--off-sea:#c9dfee;--off-land:#f4f1ea;--off-coast:#7e9bb
 <header>
   <div class="hex"></div>
   <div>
-    <h1><span>NOTAM</span> + Flight Area Visualizer<span class="ver">v6.0</span></h1>
-    <small>MULTI-NOTAM PLOTTER v6.0 — DISPATCH ROUTE × TIME-AWARE HIGHLIGHT · Made by Hyungjlee</small>
+    <h1><span>NOTAM</span> + Flight Area Visualizer<span class="ver">v7.0</span></h1>
+    <small>MULTI-NOTAM PLOTTER v7.0 — DISPATCH ROUTE × TIME-AWARE HIGHLIGHT · Made by Hyungjlee</small>
   </div>
   <div class="theme-sw" role="group" aria-label="화면 모드">
     <button data-m="auto" onclick="setThemeMode('auto')" title="OS 설정에 따라 자동 전환">자동</button>
@@ -664,39 +664,63 @@ function applyTheme(){
 if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if((document.documentElement.dataset.mode||'auto')==='auto')applyTheme();});
 
 // ── OFFLINE 지도 (Natural Earth: 해안선·국경·도시 + 경위도선 + 공항) ─────────────
-// 인터넷 타일 없이 lib/basemap-ne.js 데이터만으로 그림. 줌 5 이상·동아시아 범위에서는 상세(10m) 자료 사용
-const OFF={grp:L.layerGroup(),built:false,world:null,region:null,lbl:L.layerGroup(),grid:L.layerGroup(),auto:false,prev:'st'};
+// 인터넷 타일 없이 lib/basemap-ne.js 데이터만으로 그림. 줌 5 이상에서는 전 세계 상세(10m) 자료, 그 아래에서는 간략(50m) 자료 사용
+const OFF={grp:L.layerGroup(),built:false,sets:{},lbl:L.layerGroup(),grid:L.layerGroup(),auto:false,prev:'st'};
 TILES.of=OFF.grp;
 map.createPane('offBase');map.getPane('offBase').style.zIndex=150;
 map.createPane('offLbl');map.getPane('offLbl').style.zIndex=350;map.getPane('offLbl').style.pointerEvents='none';
 const offCss=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-function offRings(arr){return arr.map(f=>{const r=[];for(let i=0;i<f.length;i+=2)r.push([f[i+1],f[i]]);return r;});}
+function offRings(arr,dx=0){return arr.map(f=>{const r=[];for(let i=0;i<f.length;i+=2)r.push([f[i+1],f[i]+dx]);return r;});}
+// ±180°에서 잘린 육지: 채움은 그대로, 외곽선은 180° 절단선을 뺀 해안선만
+const offCut=x=>Math.abs(x)>=179.99;
+function offCoast(arr,dx){
+  const out=[];
+  arr.forEach(f=>{
+    const n=f.length/2; let cur=[];
+    for(let i=0;i<=n;i++){
+      const a=i%n, p=[f[2*a+1],f[2*a]+dx], pr=(i+n-1)%n;
+      if(i&&offCut(f[2*a])&&offCut(f[2*pr])){if(cur.length>1)out.push(cur);cur=[];}
+      cur.push(p);
+    }
+    if(cur.length>1)out.push(cur);
+  });
+  return out;
+}
 function offBuild(){
   const D=window.NE_BASEMAP; if(!D||OFF.built)return !!D;
   const rd=L.canvas({pane:'offBase',padding:.3});
-  const mk=src=>({
-    land:L.polygon(offRings(src.land),{renderer:rd,interactive:false,stroke:true,weight:.8,fillOpacity:1}),
-    border:L.polyline(offRings(src.border),{renderer:rd,interactive:false,weight:1,dashArray:'5 4',opacity:.9})
-  });
-  OFF.world=mk(D.world); OFF.region=mk(D.region); OFF.bbox=D.region.bbox;
+  const mk=(src,dx)=>{
+    const cut=src.land.filter(f=>{for(let i=0;i<f.length;i+=2)if(offCut(f[i]))return true;return false;}), cs=new Set(cut);
+    return{
+      land:L.polygon(offRings(src.land.filter(f=>!cs.has(f)),dx),{renderer:rd,interactive:false,stroke:true,weight:.8,fillOpacity:1}),
+      cut:L.polygon(offRings(cut,dx),{renderer:rd,interactive:false,stroke:false,fillOpacity:1}),
+      coast:L.polyline(offCoast(cut,dx),{renderer:rd,interactive:false,weight:.8}),
+      border:L.polyline(offRings(src.border,dx),{renderer:rd,interactive:false,weight:1,dashArray:'5 4',opacity:.9})
+    };
+  };
+  // 날짜변경선 너머(±360°)의 같은 지도는 화면에 걸칠 때만 만들어 붙임
+  OFF.sets={}; OFF.set=(kind,k)=>{const id=kind+k;if(!OFF.sets[id]){OFF.sets[id]=mk(D[kind],360*k);offPaint(OFF.sets[id]);}return OFF.sets[id];};
   OFF.lbl.addTo(OFF.grp); OFF.grid.addTo(OFF.grp);
   OFF.built=true; offStyle(); return true;
 }
+function offPaint(x){
+  const line=offCss('--off-coast'), fill=offCss('--off-land');
+  x.land.setStyle({color:line,fillColor:fill}); x.cut.setStyle({fillColor:fill}); x.coast.setStyle({color:line}); x.border.setStyle({color:offCss('--off-border')});
+}
 function offStyle(){
   if(!OFF.built)return;
-  const land={color:offCss('--off-coast'),fillColor:offCss('--off-land')}, bd={color:offCss('--off-border')};
-  [OFF.world,OFF.region].forEach(x=>{x.land.setStyle(land);x.border.setStyle(bd);});
+  Object.values(OFF.sets).forEach(offPaint);
 }
 function offUpdate(){
   if(curTile!=='of'||!OFF.built)return;
-  const z=map.getZoom(), c=map.getCenter(), bb=OFF.bbox;
-  const useRegion=z>=5&&c.lng>=bb[0]&&c.lng<=bb[2]&&c.lat>=bb[1]&&c.lat<=bb[3];
-  const on=useRegion?OFF.region:OFF.world, off=useRegion?OFF.world:OFF.region;
-  [off.land,off.border].forEach(l=>OFF.grp.removeLayer(l));
-  [on.land,on.border].forEach(l=>{if(!OFF.grp.hasLayer(l))OFF.grp.addLayer(l);});
+  const z=map.getZoom(), kind=z>=5?'region':'world', w=map.getBounds().pad(.3);
+  const on=new Set();
+  for(let k=Math.floor((w.getWest()+180)/360);k<=Math.floor((w.getEast()+180)/360);k++)if(Math.abs(k)<=2)on.add(OFF.set(kind,k));
+  Object.values(OFF.sets).forEach(x=>{if(!on.has(x))Object.values(x).forEach(l=>OFF.grp.removeLayer(l));});
+  on.forEach(x=>Object.values(x).forEach(l=>{if(!OFF.grp.hasLayer(l))OFF.grp.addLayer(l);}));
   // 경위도선
   OFF.grid.clearLayers();
-  const b=map.getBounds().pad(.1), step=z>=8?1:z>=6?2:z>=4?5:10;
+  const b=map.getBounds().pad(.1), step=z>=8?1:z>=6?2:z>=4?5:z>=3?10:30;
   const gs={pane:'offBase',color:offCss('--off-grid'),weight:1,interactive:false,renderer:OFF.gridR||(OFF.gridR=L.canvas({pane:'offBase'}))};
   const la0=Math.max(-85,Math.floor(b.getSouth()/step)*step), la1=Math.min(85,Math.ceil(b.getNorth()/step)*step);
   const lo0=Math.floor(b.getWest()/step)*step, lo1=Math.ceil(b.getEast()/step)*step;
@@ -704,15 +728,16 @@ function offUpdate(){
   for(let la=la0;la<=la1;la+=step){OFF.grid.addLayer(L.polyline([[la,lo0],[la,lo1]],gs));
     if(la>vb.getSouth()&&la<vb.getNorth())OFF.grid.addLayer(L.marker([la,vb.getWest()],{pane:'offLbl',interactive:false,icon:L.divIcon({className:'off-grid',html:fmt(la,'N','S'),iconSize:null,iconAnchor:[-4,14]})}));}
   for(let lo=lo0;lo<=lo1;lo+=step){OFF.grid.addLayer(L.polyline([[la0,lo],[la1,lo]],gs));
-    if(lo>vb.getWest()&&lo<vb.getEast())OFF.grid.addLayer(L.marker([vb.getSouth(),lo],{pane:'offLbl',interactive:false,icon:L.divIcon({className:'off-grid',html:fmt(((lo+540)%360)-180,'E','W'),iconSize:null,iconAnchor:[-3,16]})}));}
+    if(lo>vb.getWest()&&lo<vb.getEast())OFF.grid.addLayer(L.marker([vb.getSouth(),lo],{pane:'offLbl',interactive:false,icon:L.divIcon({className:'off-grid',html:(w=>w===-180?'180°':fmt(w,'E','W'))(wrapLon(lo)),iconSize:null,iconAnchor:[-3,16]})}));}
   // 도시·공항 라벨 (줌에 따라 개수 조절)
   OFF.lbl.clearLayers();
-  const maxRank=z<5?2:z<6?4:z<7?5:z<8?6:7, vbp=vb.pad(.05);
-  (window.NE_BASEMAP.cities||[]).forEach(([n,la,lo,r])=>{
+  const maxRank=z<3?0:z<5?2:z<6?4:z<7?5:z<8?6:7, vbp=vb.pad(.05), cl=map.getCenter().lng;
+  (window.NE_BASEMAP.cities||[]).forEach(([n,la,lo0,r])=>{
+    const lo=nearLon(lo0,cl);
     if(r<=maxRank&&vbp.contains([la,lo]))OFF.lbl.addLayer(L.marker([la,lo],{pane:'offLbl',interactive:false,icon:L.divIcon({className:'off-lbl'+(r<=1?' r0':''),html:'<i></i>'+esc(n),iconSize:null,iconAnchor:[3,7]})}));
   });
   if(z>=6&&typeof AIRPORTS!=='undefined')Object.entries(AIRPORTS).forEach(([ic,v])=>{
-    const la=Array.isArray(v)?v[0]:v.lat, lo=Array.isArray(v)?v[1]:v.lon;
+    const la=Array.isArray(v)?v[0]:v.lat, lo=nearLon(Array.isArray(v)?v[1]:v.lon,cl);
     if(la!=null&&vbp.contains([la,lo]))OFF.lbl.addLayer(L.marker([la,lo],{pane:'offLbl',interactive:false,icon:L.divIcon({className:'off-ap',html:'<b>✈</b>'+ic,iconSize:null,iconAnchor:[6,-4]})}));
   });
 }
@@ -925,6 +950,8 @@ function parseNotam(text){
     n.coords=[{...c.d,idx:1}]; n.radNm=c.nm; n.radVal=c.val; n.radUnit=c.unit;
   }
 
+  n.coords=unwrapPts(n.coords); // 날짜변경선을 걸친 구역은 이어서
+
   const em=text.match(/E\)\s*([\s\S]+?)(?=\nF\)|\nG\)|\nD\)|$)/i);
   if(em)n.desc=em[1].replace(/\s+/g,' ').trim().slice(0,150);
 
@@ -966,7 +993,7 @@ function applyExclusions(kid,n,c,next){
   for(const m of seg.matchAll(/EXCLUDING\s+([^\n.:;]+)/gi)){
     const t=norm(m[1]);
     const o=n.circles.find(x=>x!==c&&x.label&&(norm(x.label)===t||t.startsWith(norm(x.label))));
-    if(o){geom=polygonClipping.difference(geom,[[ring(circlePts(o.lat,o.lon,o.nm))]]);notes.push(o.label+' 원');}
+    if(o){geom=polygonClipping.difference(geom,[[ring(circlePts(o.lat,nearLon(o.lon,c.lon),o.nm))]]);notes.push(o.label+' 원');}
   }
   // (2) "SOUTH OF THE REFERENCE LINE EXCLUDED" + 하이픈으로 이은 기준선 좌표
   const dm=text.match(/(NORTH|SOUTH|EAST|WEST)(?:ERN)?\s+(?:SIDE\s+)?OF\s+(?:THE\s+)?REFERENCE\s+LINE/i);
@@ -979,7 +1006,7 @@ function applyExclusions(kid,n,c,next){
     cre.lastIndex=ri;
     const cm=cre.exec(text);
     if(applies&&cm){
-      const pts=[...cm[0].matchAll(new RegExp(COORD_TOKEN,'gi'))].map(q=>parseDMS(q[0])).filter(Boolean);
+      const pts=[...cm[0].matchAll(new RegExp(COORD_TOKEN,'gi'))].map(q=>parseDMS(q[0])).filter(Boolean).map(q=>({...q,lon:nearLon(q.lon,c.lon)}));
       if(pts.length>=2){
         const dir=dm[1].toUpperCase(), horiz=dir==='NORTH'||dir==='SOUTH';
         const far=c.nm/60+1, E=0.5;
@@ -1083,6 +1110,49 @@ function fmtDateInput(d){
 function fmtHHMM(d){
   if(!d)return '';
   return String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0');
+}
+
+// ── 날짜변경선(180°) 처리 ─────────────────────────────────────────────────────
+// 경도를 ±180에서 끊지 않고 이어서 다룸 (예: 170E → 170W 를 170 → 190 으로). 화면·판정용 값이며 표기는 lonTxt가 원래 경도로 되돌림
+const nearLon=(lon,ref)=>lon+360*Math.round((ref-lon)/360);       // ref에서 가장 가까운 같은 경도
+const wrapLon=lon=>lon-360*Math.floor((lon+180)/360);              // -180 이상 180 미만
+function lonTxt(lon,d){let w=wrapLon(lon);if(w===-180)w=180;return `${Math.abs(w).toFixed(d)}°${w<0?'W':'E'}`;}
+const latTxt=(lat,d)=>`${Math.abs(lat).toFixed(d)}°${lat<0?'S':'N'}`;
+const llHtml=(p,d)=>`<span class="tt-f">${latTxt(p.lat,d)} &nbsp;${lonTxt(p.lon,d)}</span>`;
+function unwrapPts(pts){ // 앞 지점에서 180° 이상 건너뛰지 않도록 이어 붙임
+  let prev=null;
+  return pts.map(p=>{const lon=prev===null?p.lon:nearLon(p.lon,prev);prev=lon;return lon===p.lon?p:{...p,lon};});
+}
+const lonMid=ls=>(Math.min(...ls)+Math.max(...ls))/2;
+// 화면 기준틀: 가운데가 ±180 안에 오게 하되 -180 아래로 내려가면 한 바퀴 올림 (아시아 127E ↔ 미주 118W = 127 ↔ 242)
+function frameShift(lo,hi){
+  let k=-Math.floor(((lo+hi)/2+180)/360);
+  if(lo+360*k<-180)k++;
+  return 360*k;
+}
+function unwrapRoute(r){
+  if(!r.length)return r;
+  const u=unwrapPts(r), ls=u.map(w=>w.lon), k=frameShift(Math.min(...ls),Math.max(...ls));
+  return k?u.map(w=>({...w,lon:w.lon+k})):u;
+}
+let lonRef=null; // 화면 기준 경도 (경로 가운데, 경로가 없으면 NOTAM 무리의 가운데)
+function alignGeo(){
+  const geo=pNotams.filter(n=>n.coords.length), mid=n=>lonMid(n.coords.map(c=>c.lon));
+  if(pRoute.length)lonRef=lonMid(pRoute.map(w=>w.lon));
+  else if(geo.length){ // 가장 넓게 빈 구간의 다음부터 한 무리로 봄
+    const ls=geo.map(n=>wrapLon(mid(n))).sort((a,b)=>a-b);
+    let gi=0,gap=-1;
+    ls.forEach((l,i)=>{const g=i?l-ls[i-1]:l+360-ls[ls.length-1];if(g>gap){gap=g;gi=i;}});
+    const lo=ls[gi], hi=gi?ls[gi-1]+360:ls[ls.length-1];
+    lonRef=(lo+hi)/2+frameShift(lo,hi);
+  }else lonRef=null;
+  if(lonRef===null)return;
+  geo.forEach(n=>{
+    const m=mid(n), k=nearLon(m,lonRef)-m; if(!k)return;
+    n.coords=n.coords.map(c=>({...c,lon:c.lon+k}));
+    if(n.geom)n.geom=n.geom.map(pg=>pg.map(r=>r.map(([lo,la])=>[lo+k,la])));
+    if(n.refLine)n.refLine=n.refLine.map(([la,lo])=>[la,lo+k]);
+  });
 }
 
 // ── GEOMETRY ──────────────────────────────────────────────────────────────────
@@ -1227,8 +1297,9 @@ function sampleRoute(wps,perSeg){
 
 function routeIntersectsNotam(route,n){
   if(!route.length||!n.coords.length)return false;
-  const samples=sampleRoute(route);
-  if(n.geom){const rings=notamRings(n); for(const s of samples){ if(pointInRings(s,rings)) return true; } return false;}
+  let samples=sampleRoute(unwrapPts(route));
+  const near=rings=>{const m=lonMid(rings.flat().map(p=>p[1]));samples=samples.map(s=>({lat:s.lat,lon:nearLon(s.lon,m)}));}; // 구역과 같은 쪽 경도로
+  if(n.geom){const rings=notamRings(n); if(!rings.length)return false; near(rings); for(const s of samples){ if(pointInRings(s,rings)) return true; } return false;}
   if(n.type==='CIRCLE'){
     const c=n.coords[0];
     for(const s of samples){ if(haversineNM(s,c) <= n.radNm) return true; }
@@ -1236,6 +1307,7 @@ function routeIntersectsNotam(route,n){
   }
   const poly=notamPolygon(n);
   if(poly.length<3)return false;
+  near([poly]);
   for(const s of samples){ if(pointInPolygon(s,poly)) return true; }
   return false;
 }
@@ -1481,7 +1553,7 @@ function addWpMarkers(coords,stroke){
     const mk=L.marker([c.lat,c.lon],{icon});
     mk.bindTooltip(
       `<b class="tt-id" style="--c:${stroke}">WP${j+1}</b> ${c.raw}<br>${c.dms||''}<br>`+
-      `<span class="tt-f">${c.lat.toFixed(5)}°N &nbsp;${c.lon.toFixed(5)}°E</span>`,
+      llHtml(c,5),
       {className:'dtt'});
     addL(mk);
   });
@@ -1505,7 +1577,7 @@ function drawNotam(n,col,i,hl){
     if(n.refLine)addL(L.polyline(n.refLine,{color:stroke,weight:2.5,dashArray:'2 5',opacity:.95,interactive:false}));
     const cm=L.circleMarker([c.lat,c.lon],{radius:5,color:stroke,fillColor:stroke,fillOpacity:.95,weight:2});
     cm.bindTooltip(`<b class="tt-id" style="--c:${stroke}">CENTER</b> ${c.raw}<br>${c.dms||''}<br>`+
-      `<span class="tt-f">${c.lat.toFixed(5)}°N &nbsp;${c.lon.toFixed(5)}°E</span>`,{className:'dtt'});
+      llHtml(c,5),{className:'dtt'});
     addL(cm);
     const li=L.divIcon({className:'',iconAnchor:[0,0],
       html:`<span class="map-lbl" style="font-size:12px;color:${stroke};">${n.id||'N'+(i+1)} R${radShort(n)}</span>`});
@@ -1607,7 +1679,7 @@ function drawRoute(wps){
     const mk=L.marker([w.lat,w.lon],{icon});
     mk.bindTooltip(
       `<b class="tt-s">${w.name}</b> ${isDep?'(DEP)':isArr?'(ARR)':''}<br>`+
-      `<span class="tt-f">${w.lat.toFixed(4)}°N &nbsp;${w.lon.toFixed(4)}°E</span>`,
+      llHtml(w,4),
       {className:'dtt'});
     mk.on('click',()=>showAt(mk.getLatLng()));
     addL(mk);
@@ -1699,7 +1771,7 @@ function buildRoute(){
   const same=(w,ap)=>w.name===ap.icao||haversineNM(w,ap)<3;
   if(pDep&&!(r.length&&same(r[0],pDep)))r.unshift({name:pDep.icao,lat:pDep.lat,lon:pDep.lon,airport:true});
   if(pArr&&!(r.length&&same(r[r.length-1],pArr)))r.push({name:pArr.icao,lat:pArr.lat,lon:pArr.lon,airport:true});
-  pRoute=r;
+  pRoute=unwrapRoute(r);
 }
 // "37.5583,126.7906" / "N37 33.5 E126 47.3" / "373330N1264702E"
 function parseLL(str){
@@ -1786,7 +1858,7 @@ function renderCards(notams,hlMap){
     const hl=hlMap?hlMap[i]:null;
     const typeTag=n.type==='CIRCLE'?'◉ CIRCLE':n.type==='CORRIDOR'?'⊟ CORRIDOR':n.type==='POLYGON'?'⬡ POLYGON':'? NO GEO';
     const hasGeo=n.type!=='UNKNOWN'&&n.coords.length>0;
-    const coordsHtml=n.coords.slice(0,5).map(c=>`<div class="cpip"><b>WP${c.idx}</b>${c.raw}<span class="cdm">${c.dms||c.lat.toFixed(3)+'°N '+c.lon.toFixed(3)+'°E'}</span></div>`).join('');
+    const coordsHtml=n.coords.slice(0,5).map(c=>`<div class="cpip"><b>WP${c.idx}</b>${c.raw}<span class="cdm">${c.dms||latTxt(c.lat,3)+' '+lonTxt(c.lon,3)}</span></div>`).join('');
     const more=n.coords.length>5?`<div class="cpip">+${n.coords.length-5} more…</div>`:'';
     const cls=hlClass(hl);
     return`<div class="notam-card ${cls}${hidden.has(i)?' off':''}${(blinkIdx===i||rawIdx===i)?' active':''}" id="card-${i}" style="--cs:${col.stroke};${!hasGeo?'opacity:.6;':''}" onclick="focusN(${i})">
@@ -1874,6 +1946,7 @@ function computeHighlights(){
 
 // ── RENDER (combined) ─────────────────────────────────────────────────────────
 function render(fitBounds){
+  alignGeo();
   if(typeof apList!=='undefined'&&apList.length)drawAirports(); // 비행시간 변경 시 ⚠ 개수 갱신
   stopBlink();
   if(typeof apPopOpen!=='undefined'&&apPopOpen)apPopRefresh(apPopOpen); else map.closePopup(); // 공항 팝업은 유지·갱신
@@ -2823,6 +2896,7 @@ function drawAirports(){
   apLayer.clearLayers();
   apList.forEach(a=>{
     const p=resolveAp(a.icao); a.pos=p; if(!p)return;
+    if(lonRef!==null)p.lon=nearLon(p.lon,lonRef);
     const r=AP_ROLE[a.role], yes=apYes(a);
     const icon=L.divIcon({className:'',iconSize:null,iconAnchor:[7,7],
       html:`<div class="apm" style="--c:${r.c}"><span class="dot"></span><span class="tx">${a.icao}<small>${a.roles.map(x=>AP_ROLE[x].nm).join('·')}</small>${yes?`<em>⚠${yes}</em>`:''}</span></div>`});
