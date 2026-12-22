@@ -315,6 +315,24 @@ mark.tw.nf{background:var(--accent-bg);color:var(--accent);outline-color:var(--a
 :is(#era,#apn,#fir,#wx,.ap-pop) .ec pre{margin:0;padding:8px 10px 10px;white-space:pre-wrap;word-break:break-word;font:12px/1.6 var(--mono);color:var(--text);}
 :is(#era,#apn,#fir,#wx,.ap-pop) .empty{font:12.5px var(--mono);color:var(--text-faint);padding:6px 2px;}
 :is(#era,#apn,#fir,#wx,.ap-pop) .er-foot{font-size:12px;color:var(--text-faint);}
+#fir .ec-meta .rx-x{color:var(--warn);font-weight:700;} #fir .ec-meta .rx-n,#fir .ec-meta .rx-q{color:var(--text-dim);font-weight:400;}
+#fir .fir-go{flex:none;width:auto;margin-left:8px;font:700 11px var(--mono);padding:1px 7px;border-radius:3px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;}
+#fir .ec-hd .tag{margin-left:auto;} #fir .ec-hd .tag+.st{margin-left:0;}
+/* CDR 항로 사용 가능 시간 */
+.tag.t-cdr{color:var(--accent);border-color:var(--accent);background:var(--accent-bg);}
+.cdr-box{margin:8px 10px 2px;border:1px solid var(--accent);border-radius:4px;padding:6px 8px;font:11.5px/1.5 var(--mono);color:var(--text);}
+.card-bd .cdr-box{margin:6px 0;}
+.cdr-box>b{color:var(--accent);font-weight:700;}
+.cdr-box table{width:100%;border-collapse:collapse;margin-top:4px;}
+.cdr-box td{padding:3px 6px 3px 0;border-top:1px solid var(--border);vertical-align:top;}
+.cdr-box td:first-child{font-weight:700;white-space:nowrap;} .cdr-box td em{display:block;font-style:normal;font-size:10.5px;color:#b57bff;}
+html[data-theme="light"] .cdr-box td em{color:#7a2fd0;}
+.cdr-box tr.none td{color:var(--text-dim);} .cdr-box .on{color:var(--ok);font-weight:700;}
+.cdr-box tr.full td:last-child{color:var(--ok);} .cdr-box tr.part td:last-child{color:var(--caution);}
+.cdr-box tr.mine.none td:last-child,.cdr-box tr.mine.part td:last-child{color:var(--warn);font-weight:700;}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec.cdr{border-left-color:var(--accent);background:var(--panel2);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .st.cdr{color:var(--accent);border-color:var(--accent);}
+:is(#era,#apn,#fir,#wx,.ap-pop) .ec-meta .why.cdr{color:var(--accent);}
 /* DEP/ARR/ALT AP NOTAM */
 #apn .role.DEP{border-color:var(--ok);color:var(--ok);}
 #apn .role.DEST{border-color:var(--accent);color:var(--accent);}
@@ -554,7 +572,8 @@ html[data-theme="light"]{--off-sea:#c9dfee;--off-land:#f4f1ea;--off-coast:#7e9bb
       <div class="er-hd"><b>NOTAM PACK 3 · FIR</b><span class="er-win"></span>
         <div class="er-ctl">
           <label>판정 여유 <select id="fir-mg" onchange="renderFir()"><option value="0">0분</option><option value="30">±30분</option><option value="60">±1시간</option><option value="120">±2시간</option></select></label>
-          <label><input type="checkbox" id="fir-only" onchange="renderFir()"> 해당만 보기</label>
+          <label>경로 <select id="fir-route" onchange="renderFir()"><option value="all">전체</option><option value="x">경로 겹침만</option><option value="rel">경로 겹침 + 경로 언급</option></select></label>
+          <label><input type="checkbox" id="fir-only" onchange="renderFir()"> 시간 해당만</label>
           <span class="er-x" onclick="closeFir()" title="닫기 (ESC)">✕</span>
         </div>
       </div>
@@ -856,7 +875,7 @@ function parseNotam(text){
 
   const dmm=text.match(/(?:^|\n)\s*D\)\s*([\s\S]*?)(?=\n\s*[E-G]\)|\s+E\)|$)/);
   n.dText=dmm?dmm[1].replace(/\s+/g,' ').trim():'';
-  n.tw=parseTw(text,n.effStart);
+  n.tw=parseTw(text,n.effStart); n.twX=twLeft(text,n.effStart); n.cdr=isCdr(text,n.tw);
 
   const matchFL=(re)=>{const m=text.match(re);return m?'FL'+m[1]:null;};
   n.flBot=text.match(/F\)\s*SFC/i)?'SFC':matchFL(/F\)\s*FL(\d+)/i)||matchFL(/F\)(\d{3,4})\b/);
@@ -1255,10 +1274,12 @@ function hlRoute(html){
 }
 function rtChips(list){return list.map(t=>`<mark class="rt ${pRouteTok.aw.has(t)?'aw':'wp'}">${t}</mark>`).join(' ');}
 
-// ── E) 본문의 "MMDDhhmm MMDDhhmm" 시간 구간 (예: CDR 경로 가용 시간 12122100 12132100) ──
+// ── E) 본문의 시간 구간: "MMDDhhmm MMDDhhmm"(12122100 12132100), "YYMMDDhhmm/YYMMDDhhmm"(2612141200/2612142200) ──
 const TW_TOK='(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?:[01]\\d|2[0-4])[0-5]\\d';
-const TW_RE=new RegExp('\\b('+TW_TOK+')\\s+('+TW_TOK+')\\b','g');
-function twDate(t,ref){ // 연도는 기준일(유효 시작)에 가장 가까운 해로
+const TW_RE=new RegExp('\\b(\\d{2}'+TW_TOK+')\\s*[\\/\\-–~]\\s*(\\d{2}'+TW_TOK+')\\b|\\b(\\d{2}'+TW_TOK+')\\s+(\\d{2}'+TW_TOK+')\\b|\\b('+TW_TOK+')\\s+('+TW_TOK+')\\b','g');
+const TW_ONE=new RegExp('\\b\\d{2}'+TW_TOK+'\\b','g');
+function twDate(t,ref){ // 10자리는 앞 2자리가 연도, 8자리는 기준일(유효 시작)에 가장 가까운 해로
+  if(t.length===10)return new Date(Date.UTC(2000+ +t.slice(0,2),+t.slice(2,4)-1,+t.slice(4,6),+t.slice(6,8),+t.slice(8,10)));
   const mo=+t.slice(0,2)-1,d=+t.slice(2,4),h=+t.slice(4,6),mi=+t.slice(6,8);
   const r=(ref||new Date()).getTime(), y0=new Date(r).getUTCFullYear();
   let best=null;
@@ -1268,31 +1289,77 @@ function twDate(t,ref){ // 연도는 기준일(유효 시작)에 가장 가까�
 function parseTw(text,ref){
   const out=[];
   for(const m of text.matchAll(TW_RE)){
-    const s=twDate(m[1],ref); let e=twDate(m[2],ref);
-    if(e<s)e=new Date(e.getTime()+365*864e5);
-    out.push({s,e,a:m[1],b:m[2]});
+    const a=m[1]||m[3]||m[5], b=m[2]||m[4]||m[6];
+    const s=twDate(a,ref); let e=twDate(b,ref);
+    if(a.length===10){ // 연도가 적힌 형식: 순서가 뒤바뀌었거나 기준 연도와 2년 이상 차이 나면 시간으로 보지 않음
+      if(e<s||Math.abs(s.getUTCFullYear()-(ref||new Date()).getUTCFullYear())>1)continue;
+    }else if(e<s)e=new Date(e.getTime()+365*864e5);
+    out.push({s,e,a,b});
   }
   return out;
+}
+// 짝을 이루지 못해 해석하지 못한 YYMMDDhhmm 시각이 있는지 (예: 2612141200/UFN) → '해당 없음'으로 단정하지 않기 위함
+function twLeft(text,ref){
+  const tw=parseTw(text,ref), used=tw.filter(w=>w.a.length===10).length*2;
+  const y=(ref||new Date()).getUTCFullYear()%100;
+  return tw.length>0&&(text.match(TW_ONE)||[]).filter(t=>Math.abs(+t.slice(0,2)-y)<=1).length>used;
 }
 const twHit=(w,win)=>w.s<=win.end&&w.e>=win.start;
 function fmtTw(w){return `${fmtZ(w.s)} – ${fmtZ(w.e)}`;}
 // 이미 escape된 HTML 안의 시간 구간을 <mark>로 강조 (win과 겹치면 on, 아니면 off, 비행시간 없으면 nf)
 function markTw(html,n,win){
   if(!n||!n.tw||!n.tw.length)return html;
-  return html.replace(TW_RE,(all,a,b)=>{
-    const w=parseTw(a+' '+b,n.effStart)[0];
+  return html.replace(TW_RE,all=>{
+    const w=parseTw(all,n.effStart)[0]; if(!w)return all;
     const c=!win?'nf':twHit(w,win)?'on':'off';
-    return `<mark class="tw ${c}" title="${fmtTw(w)}${c==='on'?' · 비행시간과 겹침':c==='off'?' · 비행시간 밖':''}">${all}</mark>`;
+    return `<mark class="tw ${c}" title="${fmtTw(w)}${c==='on'?(n.cdr?' · 비행시간에 사용 가능':' · 비행시간과 겹침'):c==='off'?(n.cdr?' · 비행시간은 사용 가능 시간 밖':' · 비행시간 밖'):''}">${all}</mark>`;
   });
 }
+
+// ── CDR(조건부 항로) NOTAM: 본문 시간은 제한 시간이 아니라 "항로 사용 가능 시간" ──────────
+// "CDR ... ESTABLISHED / AVBL" + 시간 구간이 있을 때만. 폐쇄·사용 불가를 알리는 CDR NOTAM은 일반 NOTAM으로 둠
+function isCdr(text,tw){
+  return !!(tw&&tw.length)&&/\bCDR\s?\d?\b|\bCONDITIONAL\s+R(?:OU)?TES?\b/i.test(text)&&/\b(?:ESTABLISHED|AVBL|AVAILABLE|USABLE|OPEN)\b/i.test(text)
+    &&!/\b(?:NOT|NON|UN)[\s-]*(?:AVBL|AVAILABLE|ESTABLISHED|USABLE|OPEN)\b|\b(?:CLSD|CLOSED|SUSPENDED|PROHIBITED|WITHDRAWN|U\/S)\b/i.test(text);
+}
+// 항로(또는 A-B 구간)별 사용 가능 시간 → [{name, tw:[...]}]. 이름 없는 줄은 바로 앞 항로에 이어짐
+function cdrRoutes(n){
+  if(n._cdr)return n._cdr;
+  const NM=/\b(?!FL\d)(?:[A-Z]{1,2}\d{1,4}(?![\d\/])|[A-Z]{2,5}(?:-[A-Z]{2,5})+)\b/g;
+  const out=[];let last=0,cur=null;
+  for(const m of n.raw.matchAll(TW_RE)){
+    const w=parseTw(m[0],n.effStart)[0]; if(!w)continue;
+    const names=n.raw.slice(last,m.index).split('\n').map(l=>l.match(NM)).filter(Boolean).pop();
+    last=m.index+m[0].length;
+    if(names||!cur){const nm=names?names.join(' '):'항로명 미확인';cur=out.find(r=>r.name===nm);if(!cur){cur={name:nm,tw:[]};out.push(cur);}}
+    cur.tw.push(w);
+  }
+  return n._cdr=out;
+}
+// 비행경로에 포함된 CDR인지: 항로명 일치, 또는 구간의 모든 지점이 경로 웨이포인트
+const cdrMine=r=>r.name.split(' ').some(x=>x.includes('-')?x.split('-').every(p=>pRouteTok.wp.has(p)):pRouteTok.aw.has(x));
+const cdrSt=(r,win)=>!win?'nf':r.tw.some(w=>w.s<=win.start&&w.e>=win.end)?'full':r.tw.some(w=>twHit(w,win))?'part':'none';
+function cdrInfo(n,win){
+  const rs=cdrRoutes(n).map(r=>({...r,st:cdrSt(r,win),mine:cdrMine(r)}));
+  return{rs,av:rs.filter(r=>r.st==='full'||r.st==='part').length,bad:rs.filter(r=>r.mine&&r.st!=='full'&&r.st!=='nf')};
+}
+const CDR_TXT={full:'비행시간 전체 사용 가능',part:'비행시간 일부만 사용 가능',none:'비행시간에는 사용 가능 시간 아님',nf:'비행시간 없음'};
+function cdrHtml(n,win){
+  if(!n.cdr)return'';
+  const rs=cdrInfo(n,win).rs.sort((a,b)=>b.mine-a.mine);
+  return`<div class="cdr-box"><b>🛣 CDR · 항로 사용 가능 시간 (UTC)</b><table>${rs.map(r=>`<tr class="${r.st}${r.mine?' mine':''}"><td>${esc(r.name)}${r.mine?'<em>이번 경로</em>':''}</td><td>${r.tw.map(w=>`<span class="${win&&twHit(w,win)?'on':''}">${fmtTw(w)}</span>`).join('<br>')}</td><td>${CDR_TXT[r.st]}</td></tr>`).join('')}</table></div>`;
+}
+const ecCls=(n,r)=>r.st+(n.cdr&&!r.alert&&r.st!=='na'?' cdr':'');
+const stTxt=(n,r,lbl)=>!n.cdr||r.st==='na'?lbl[r.st]:r.alert?'⚠ 경로 CDR 시간 확인':r.st==='yes'?'항로 사용 가능':'사용 가능 시간 밖';
 
 function timeOverlap(flight,n){
   if(!flight||!n.effStart)return false;
   // UFN (Until Further Notice): active from effStart onwards
   const eff=!n.effEnd?flight.end>=n.effStart:(n.effStart<=flight.end&&n.effEnd>=flight.start);
   if(!eff)return false;
-  // E) 본문에 MMDDhhmm 시간 구간이 있으면 그중 하나라도 비행시간과 겹쳐야 해당
-  if(n.tw&&n.tw.length&&!n.tw.some(w=>twHit(w,flight)))return false;
+  // E) 본문에 MMDDhhmm·YYMMDDhhmm 시간 구간이 있으면 그중 하나라도 비행시간과 겹쳐야 해당
+  if(n.cdr&&cdrInfo(n,flight).bad.length)return true; // 이번 경로의 CDR이 비행시간에 열려 있지 않으면 확인 대상
+  if(n.tw&&n.tw.length&&!n.twX&&!n.tw.some(w=>twHit(w,flight)))return false;
   if(!n.dText)return eff;
   // D) 일일 시간대가 있으면 그 시간대와 비행시간이 겹치는지까지 확인 (해석 불가 시에는 안전하게 '해당'으로 둠)
   const sc=parseSched(n.dText);
@@ -1339,8 +1406,11 @@ function overlapBadges(n){
     const sc=n.dText?parseSched(n.dText):null;
     if(sc&&sc.unknown&&timeOverlap(pFlight,n))b.push(['q',`⏱ 시간: D) 해석 불가 — 원문 확인`]);
     else{
+      if(n.cdr){const c=cdrInfo(n,pFlight);b.push(c.bad.length?['x','🛣 이번 경로의 CDR '+c.bad.map(r=>r.name).join(' ')+' 시간 확인']:[c.av?'t':'n',`🛣 CDR 사용 가능 시간: 항로 ${c.rs.length}개 중 ${c.av}개가 비행시간에 해당`]);}
+      else{
       const tw=n.tw&&n.tw.length?` · E) 구간 ${n.tw.filter(w=>twHit(w,pFlight)).length}/${n.tw.length}`:'';
       b.push(timeOverlap(pFlight,n)?['t',`⏱ 시간 겹침 (${fmtZ(pFlight.start)}–${fmtZ(pFlight.end)})${tw}`]:['n',`⏱ 시간 겹침 없음${tw}`]);
+      }
     }
   }
   const geo=n.type!=='UNKNOWN'&&n.coords.length>0;
@@ -1723,14 +1793,14 @@ function renderCards(notams,hlMap){
       <div class="card-hd">
         <div class="card-sw"></div>
         ${catChip(n)}<span class="card-id">${n.id||'NOTAM #'+(i+1)}</span>
-        ${hlTags(hl)}
+        ${n.cdr?'<span class="tag t-cdr" title="조건부 항로 — 시간은 항로 사용 가능 시간">CDR</span>':''}${hlTags(hl)}
         <span class="card-type">${typeTag}</span>
         ${hasGeo?`<button class="vis-btn" onclick="toggleVis(event,${i})">${hidden.has(i)?'보이기':'숨기기'}</button>`:''}
       </div>
       <div class="card-bd">
         ${n.eff?`<div class="cr"><span class="ck">유효기간</span><span class="cv">${n.eff}</span></div>`:''}
         ${n.dText?`<div class="cr"><span class="ck">시간대</span><span class="cv">D) ${esc(n.dText)}${(d=>d?`<br><span style="color:var(--accent)">→ ${d}</span>`:`<br><span class="cw">→ 해석 불가, 원문 확인</span>`)(describeSched(parseSched(n.dText)))}</span></div>`:''}
-        ${n.tw&&n.tw.length?`<div class="cr"><span class="ck">시간 구간</span><span class="cv">${n.tw.slice(0,8).map(w=>{const c=!pFlight?'nf':twHit(w,pFlight)?'on':'off';return `<mark class="tw ${c}">${fmtTw(w)}</mark>`;}).join('<br>')}${n.tw.length>8?`<br>… 외 ${n.tw.length-8}개`:''}${pFlight?`<br><span style="color:var(--accent)">→ ${n.tw.filter(w=>twHit(w,pFlight)).length}/${n.tw.length}개 구간이 비행시간과 겹침</span>`:''}</span></div>`:''}
+        ${n.cdr?cdrHtml(n,pFlight):n.tw&&n.tw.length?`<div class="cr"><span class="ck">시간 구간</span><span class="cv">${n.tw.slice(0,8).map(w=>{const c=!pFlight?'nf':twHit(w,pFlight)?'on':'off';return `<mark class="tw ${c}">${fmtTw(w)}</mark>`;}).join('<br>')}${n.tw.length>8?`<br>… 외 ${n.tw.length-8}개`:''}${pFlight?`<br><span style="color:var(--accent)">→ ${n.tw.filter(w=>twHit(w,pFlight)).length}/${n.tw.length}개 구간이 비행시간과 겹침</span>`:''}</span></div>`:''}
         ${n.flBot||n.flTop?`<div class="cr"><span class="ck">고도</span><span class="cv cw">${[n.flBot,n.flTop].filter(Boolean).join(' – ')}</span></div>`:''}
         ${n.type==='CIRCLE'&&n.radNm?`<div class="cr"><span class="ck">반경</span><span class="cv">${radLabel(n)}</span></div>`:''}
         ${n.exclNote?`<div class="cr"><span class="ck">제외</span><span class="cv">${esc(n.exclNote)}</span></div>`:''}
@@ -2152,7 +2222,7 @@ function eraNotam(t,sec){
   }
   const dm=t.match(/(?:^|\n)\s*D\)\s*([\s\S]*?)(?=\n\s*[E-G]\)|\s+E\)|$)/);
   if(dm)n.dText=dm[1].replace(/\s+/g,' ').trim();
-  n.tw=parseTw(t,n.effStart);
+  n.tw=parseTw(t,n.effStart); n.twX=twLeft(t,n.effStart); n.cdr=isCdr(t,n.tw);
   return n;
 }
 
@@ -2228,8 +2298,15 @@ function eraStatus(n,win){
   if(!n.effStart)return{st:'na',why:'유효기간 해석 불가 — 원문 확인'};
   const eS=n.effStart,eE=n.effEnd;
   if(eS>win.end||(eE&&eE<win.start))return{st:'no',why:eS>win.end?'비행 이후 시작':'비행 이전 종료'};
+  if(n.cdr){
+    const c=cdrInfo(n,win);
+    if(c.bad.length)return{st:'yes',alert:true,why:`이번 경로의 CDR ${c.bad.map(r=>r.name+' — '+CDR_TXT[r.st]).join(', ')}`};
+    if(!c.av&&n.twX)return{st:'na',why:'CDR 사용 가능 시간 일부 해석 불가 — 원문 확인'};
+    if(!n.dText||!c.av)return{st:c.av?'yes':'no',why:`CDR 항로 ${c.rs.length}개 중 ${c.av}개가 비행시간에 사용 가능`};
+  }
   if(n.tw&&n.tw.length){
     const h=n.tw.filter(w=>twHit(w,win)).length;
+    if(!h&&n.twX)return{st:'na',why:'E) 시간 구간 일부 해석 불가 — 원문 확인'};
     if(!h)return{st:'no',why:`E) 시간 구간 ${n.tw.length}개 모두 비행시간 밖`};
     if(!n.dText)return{st:'yes',why:`E) 시간 구간 ${n.tw.length}개 중 ${h}개 겹침`};
   }
@@ -2267,10 +2344,10 @@ function renderEra(){
     const c={yes:0,no:0,na:0};rows.forEach(x=>c[x.r.st]++);
     const order={yes:0,na:1,no:2};
     const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
-    const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
-        <div class="ec-hd"><span class="sec${/COMPANY/.test(n.sec)?' co':''}">${esc(all?n.sec:n.key)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
-        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
-        <pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
+    const cards=shown.map(({n,r})=>`<div class="ec ${ecCls(n,r)}">
+        <div class="ec-hd"><span class="sec${/COMPANY/.test(n.sec)?' co':''}">${esc(all?n.sec:n.key)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${ecCls(n,r)}">${stTxt(n,r,lbl)}</span></div>
+        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${ecCls(n,r)}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
+        ${cdrHtml(n,win)}<pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
       </div>`).join('');
     html+=`<section>
       <div class="apt-hd"><h3>${a.icao}${a.iata?' · '+a.iata:''}</h3><span class="nm">${esc(a.name)}</span>
@@ -2354,10 +2431,10 @@ function renderApn(){
     const rows=a.items.map((n,i)=>({n,i,r:eraStatus(n,win)}));
     const c={yes:0,no:0,na:0};rows.forEach(x=>c[x.r.st]++);
     const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
-    const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
-        <div class="ec-hd"><span class="sec${n.co?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
-        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
-        <pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
+    const cards=shown.map(({n,r})=>`<div class="ec ${ecCls(n,r)}">
+        <div class="ec-hd"><span class="sec${n.co?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${ecCls(n,r)}">${stTxt(n,r,lbl)}</span></div>
+        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${ecCls(n,r)}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
+        ${cdrHtml(n,win)}<pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
       </div>`).join('');
     const winTxt=win?`판정 ${fmtZ(win.start)} – ${fmtZ(win.end)}${mode==='ap'?(a.tag==='DEP'?' (ETD 기준)':' (ETA 기준)'):''}`:'';
     html+=`<section>
@@ -2669,32 +2746,57 @@ function parseFir(all){
 function openFir(){document.getElementById('fir').style.display='flex';renderFir();}
 function closeFir(){document.getElementById('fir').style.display='none';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFir();});
+// 왼쪽 NOTAM 목록(pNotams)의 경로 겹침 판정을 PACK 3 원문 항목에 연결 (한 NOTAM이 여러 구역이면 하나라도 겹치면 겹침)
+function firRoute(n){
+  const k=notamKey(n.raw.split('\n')[0]);
+  const hit=pNotams.map((p,i)=>({p,i})).filter(o=>notamKey(o.p.raw.split('\n')[0])===k);
+  if(!hit.length)return{st:'q',why:'경로: 왼쪽 목록에 없는 NOTAM — 판정 불가',idx:null};
+  const geo=hit.filter(o=>o.p.type!=='UNKNOWN'&&o.p.coords.length>0);
+  if(!geo.length)return{st:'q',why:'경로: 구역 정보 없음 — 판정 불가',idx:null};
+  if(!pRoute.length)return{st:'q',why:'경로: 비행경로 없음',idx:geo[0].i};
+  const ov=geo.filter(o=>routeIntersectsNotam(pRoute,o.p));
+  return ov.length?{st:'x',why:'경로 겹침'+(geo.length>1?` (구역 ${geo.length}개 중 ${ov.length}개)`:''),idx:ov[0].i}
+                  :{st:'n',why:'경로 겹침 없음',idx:geo[0].i};
+}
+function firGo(i){
+  closeFir();
+  if(!(rawIdx===i&&blinkIdx===i))focusN(i);
+  const el=document.getElementById('card-'+i); if(el)el.scrollIntoView({block:'center'});
+}
 function renderFir(){
   const box=document.getElementById('fir'), body=box.querySelector('.er-body');
   const only=document.getElementById('fir-only').checked, mg=+document.getElementById('fir-mg').value||0;
   const win=pFlight&&pFlight.start&&pFlight.end?{start:new Date(pFlight.start.getTime()-mg*6e4),end:new Date(pFlight.end.getTime()+mg*6e4)}:null;
   box.querySelector('.er-win').textContent=win?`판정 구간 ${fmtZ(win.start)} – ${fmtZ(win.end)}${mg?` (ETD/ETA ±${mg}분)`:' (ETD–ETA)'}`:'비행시간 없음';
   if(!pkgFir||!pkgFir.length){body.innerHTML='<div class="status warn"><div class="dot"></div>PDF에서 NOTAM PACKAGE 3의 FIR 구역을 찾지 못했습니다</div>';return;}
-  const lbl={yes:'비행시간 해당',no:'해당 없음',na:'확인 필요'}, order={yes:0,na:1,no:2};
+  const lbl={yes:'비행시간 해당',no:'시간 해당 없음',na:'시간 확인 필요'}, order={yes:0,na:1,no:2};
   let html=win?'':'<div class="status warn"><div class="dot"></div>비행시간이 없어 해당 여부를 판정할 수 없습니다. 경로 파싱 후 비행시간(ETD/ETA)을 확인하세요.</div>';
+  const rf=document.getElementById('fir-route').value;
+  if(!pRoute.length)html+='<div class="status warn"><div class="dot"></div>비행경로가 없어 경로 겹침을 판정할 수 없습니다.</div>';
+  let nogeoHid=0;
   for(const a of pkgFir){
-    const rows=a.items.map((n,i)=>({n,i,r:eraStatus(n,win)}));
+    const rows=a.items.map((n,i)=>({n,i,r:eraStatus(n,win),x:firRoute(n),m:routeMentions(n.raw)}));
     const c={yes:0,no:0,na:0};rows.forEach(x=>c[x.r.st]++);
-    const shown=rows.filter(x=>!only||x.r.st==='yes').sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
-    const cards=shown.map(({n,r})=>`<div class="ec ${r.st}">
-        <div class="ec-hd"><span class="sec${n.co?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
-        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${r.st}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
-        <pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
+    const cx=rows.filter(x=>x.x.st==='x').length, cb=rows.filter(x=>x.x.st==='x'&&x.r.st==='yes').length;
+    const inTime=rows.filter(x=>!only||x.r.st==='yes');
+    const shown=inTime.filter(x=>rf==='all'||x.x.st==='x'||(rf==='rel'&&x.m.length))
+      .sort((x,y)=>order[x.r.st]-order[y.r.st]||(y.x.st==='x')-(x.x.st==='x')||x.i-y.i);
+    if(rf!=='all')nogeoHid+=inTime.filter(x=>x.x.st==='q'&&!shown.includes(x)).length;
+    const cards=shown.map(({n,r,x,m})=>`<div class="ec ${ecCls(n,r)}">
+        <div class="ec-hd"><span class="sec${n.co?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span>${x.st==='x'?`<span class="tag ${r.st==='yes'?'t-both':'t-x'}">${r.st==='yes'?'TIME+ROUTE':'ROUTE'}</span>`:''}<span class="st ${ecCls(n,r)}">${stTxt(n,r,lbl)}</span></div>
+        <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`+(d=>d?`<span style="color:var(--accent)">→ ${d}</span>`:'')(describeSched(parseSched(n.dText))):''}<span class="why ${ecCls(n,r)}">→ ${esc(r.why)}</span><span class="why rx-${x.st}">✈ ${esc(x.why)}${x.idx!=null?`<button class="fir-go" onclick="firGo(${x.idx})">지도에서 보기</button>`:''}</span>${m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:''}</div>
+        ${cdrHtml(n,win)}<pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre>
       </div>`).join('');
     html+=`<section>
       <div class="apt-hd"><span class="role era">FIR</span><h3>${a.icao}</h3><span class="nm">${esc(a.name)}</span>
-        <span class="cnt y">해당 ${c.yes}</span><span class="cnt q">확인 ${c.na}</span><span class="cnt n">해당 없음 ${c.no}</span></div>
+        <span class="cnt y">시간 해당 ${c.yes}</span><span class="cnt q">확인 ${c.na}</span><span class="cnt n">시간 해당 없음 ${c.no}</span><span class="cnt ${cx?'y':'n'}">경로 겹침 ${cx}${cx?` (시간도 해당 ${cb})`:''}</span></div>
       ${a.info?`<pre class="apinfo">${esc(a.info)}</pre>`:''}
-      ${a.items.length?(cards?`<div class="grid">${cards}</div>`:'<div class="empty">비행시간에 해당하는 NOTAM 없음</div>'):'<div class="empty">NOTAM 없음</div>'}
+      ${a.items.length?(cards?`<div class="grid">${cards}</div>`:'<div class="empty">선택한 조건에 맞는 NOTAM 없음</div>'):'<div class="empty">NOTAM 없음</div>'}
       ${a.extra.length?`<details><summary>기타 정보 (${a.extra.map(x=>esc(x.sec)).join(', ')})</summary>${a.extra.map(x=>`<pre><b>◼ ${esc(x.sec)}</b>\n${esc(x.text)}</pre>`).join('')}</details>`:''}
     </section>`;
   }
-  html+='<div class="er-foot">NOTAM PACKAGE 3의 FIR별 NOTAM(컴퍼니 어드바이저리 포함)을 유효기간, D) 일일 시간대, E) 본문 시간 구간(UTC)으로 비행 구간과 비교한 결과입니다. 시간만으로 판정하며 경로와의 겹침은 지도에서 확인하세요. 해석이 어려운 시간대는 "확인 필요"로 표시되며, 최종 확인은 원문으로 하세요.</div>';
+  if(nogeoHid)html+=`<div class="status warn"><div class="dot"></div>구역 정보가 없어 경로 판정을 못 한 NOTAM ${nogeoHid}건이 현재 필터로 숨겨져 있습니다.</div>`;
+  html+='<div class="er-foot">NOTAM PACKAGE 3의 FIR별 NOTAM(컴퍼니 어드바이저리 포함)을 유효기간, D) 일일 시간대, E) 본문 시간 구간(UTC)으로 비행 구간과 비교한 결과입니다. 경로 겹침은 왼쪽 목록과 같은 판정(비행경로 중심선이 NOTAM 구역 안을 지나는지)이며 고도는 고려하지 않습니다. 본문에 좌표가 없는 NOTAM은 경로 겹침을 판정할 수 없습니다. 해석이 어려운 시간대는 "확인 필요"로 표시되며, 최종 확인은 원문으로 하세요.</div>';
   body.innerHTML=html;
 }
 
@@ -2743,10 +2845,10 @@ function apNotamHtml(a){
     const win=apNotamWin(g);
     const rows=g.items.map((n,i)=>({n,i,r:eraStatus(n,win)})).sort((x,y)=>order[x.r.st]-order[y.r.st]||x.i-y.i);
     rows.forEach(x=>total[x.r.st]++);
-    const card=({n,r})=>`<div class="ec ${r.st}">
-      <div class="ec-hd"><span class="sec${/COMPANY/.test(n.sec)?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${r.st}">${lbl[r.st]}</span></div>
-      <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`:''}<span class="why ${r.st}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
-      <pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre></div>`;
+    const card=({n,r})=>`<div class="ec ${ecCls(n,r)}">
+      <div class="ec-hd"><span class="sec${/COMPANY/.test(n.sec)?' co':''}">${esc(n.sec)}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${ecCls(n,r)}">${stTxt(n,r,lbl)}</span></div>
+      <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`:''}<span class="why ${ecCls(n,r)}">→ ${esc(r.why)}</span>${(m=>m.length?`<span>✈ 경로 언급 ${rtChips(m)}</span>`:'')(routeMentions(n.raw))}</div>
+      ${cdrHtml(n,win)}<pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre></div>`;
     const act=rows.filter(x=>x.r.st!=='no'), no=rows.filter(x=>x.r.st==='no');
     return`<div><h4>${esc(g.src)}<span class="win">${win?`판정 ${fmtZ(win.start)} – ${fmtZ(win.end)}`:'비행시간 없음'}</span></h4>
       ${!g.items.length?'<div class="empty">NOTAM 없음</div>':''}
