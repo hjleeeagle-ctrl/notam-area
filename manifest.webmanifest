@@ -1,0 +1,21 @@
+{
+ "name": "NOTAM + Flight Area Visualizer",
+ "short_name": "NOTAM VIZ",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b1117",
+ "theme_color": "#0b1117",
+ "icons": [
+  {
+   "src": "lib/icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "lib/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
