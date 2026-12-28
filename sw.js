@@ -1,6 +1,6 @@
 // NOTAM Visualizer 오프라인 저장용 서비스 워커
 // 파일을 고쳐서 다시 올릴 때는 VER을 바꾸세요. (notam-config.js는 API 키가 있으므로 저장·처리하지 않음)
-const VER='v8.6', CACHE='notam-viz-'+VER, FONTS='notam-viz-fonts';
+const VER='v9.7', CACHE='notam-viz-'+VER, FONTS='notam-viz-fonts';
 const PAGE='index.html';
 const FILES=[PAGE,'manifest.webmanifest','lib/leaflet.min.css','lib/leaflet.min.js','lib/pdf.min.js','lib/pdf.worker.min.js',
   'lib/polygon-clipping.umd.min.js','lib/basemap-ne.js','lib/icon-180.png','lib/icon-512.png'];
