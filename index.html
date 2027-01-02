@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOTAM + FLIGHT Visualizer · RKRR v11.4</title>
+<title>NOTAM + FLIGHT Visualizer · RKRR v11.6</title>
 <script>
 // 화면 모드: auto(OS 설정 따름) / light(주간) / dark(야간)
 (function(){
@@ -180,17 +180,30 @@ button:disabled{opacity:.4;cursor:not-allowed;}
 .ap-pop .src{font:11.5px var(--mono);color:var(--text-faint);}
 .ap-pop details>summary{cursor:pointer;font:600 12px var(--mono);color:var(--text-faint);margin:4px 0;}
 
-/* map click popup (Leaflet popup는 흰 배경 유지) */
-.pop-hd{font:700 14px var(--cond);color:#111;margin-bottom:8px;}
-.pop-item{border-left:6px solid;padding:4px 0 4px 10px;margin-bottom:12px;color:#111;}
+/* NOTAM에 언급된 경로 항로·웨이포인트 (지도) */
+.rtm{--r:#7a2fd0;display:flex;align-items:center;gap:3px;white-space:nowrap;cursor:pointer;width:max-content;}
+.rtm i{flex:none;box-sizing:border-box;width:17px;height:17px;border-radius:50%;border:3.5px solid var(--r);background:rgba(255,255,255,.55);box-shadow:0 0 0 1.5px #fff;}
+.rtm span{font:700 11px/1.35 var(--mono);padding:1px 5px;border-radius:3px;background:var(--r);color:#fff;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.rtm.aw{transform:translate(-50%,-50%);} .rtm.aw span{border-radius:10px;padding:1px 8px;}
+.rtm em{font-style:normal;margin-left:4px;color:#ffe08a;}
+.rtm.no i{border-width:2.5px;border-style:dotted;} .rtm.no span{background:#fff;color:var(--r);border-color:var(--r);} .rtm.no em{color:inherit;font-weight:500;}
+.leaflet-rtLine-pane path:focus{outline:none;}
+.rtm:hover span{outline:2px solid var(--r);}
+@media (pointer:coarse){.rtm::after{content:'';position:absolute;inset:-9px -6px;} .rtm{position:relative;}}
+.ap-pop .rt-ov{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:-2px 0 9px;font:600 12px var(--cond);color:var(--text-dim);} .ap-pop .rt-ov button{width:auto;flex:none;font:700 11px var(--mono);padding:3px 8px;border-radius:10px;border:1px solid #a46bff;background:transparent;color:var(--text);cursor:pointer;}
+.ap-pop .rl.rt{--c:#a46bff;} .ap-pop mark.rt.me{background:#7a2fd0;color:#fff;outline:2px solid #c99bff;}
+/* map click popup: 공항 팝업(.ap-pop)과 같은 테마 색 */
+.ap-pop .leaflet-popup-scrolled{border-color:var(--border);}
+.pop-hd{font:700 14px var(--cond);color:var(--text);margin-bottom:8px;padding-right:18px;}
+.pop-item{border-left:6px solid;padding:4px 0 4px 10px;margin-bottom:12px;color:var(--text);}
 .pop-item b{font:700 13px var(--mono);}
-.pop-item pre{white-space:pre-wrap;word-break:break-word;font:12px/1.55 var(--mono);margin-top:4px;color:#111;}
+.pop-item pre{white-space:pre-wrap;word-break:break-word;font:12px/1.55 var(--mono);margin-top:4px;color:var(--text);}
 .pop-ov{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
 .pop-ov span{font:700 11px var(--mono);padding:2px 7px;border-radius:3px;border:1px solid;}
-.pop-ov .t{background:#e3f6ea;color:#11793e;border-color:#11793e;}
-.pop-ov .x{background:#fde8e4;color:#c62d12;border-color:#c62d12;}
-.pop-ov .n{background:#eef1f4;color:#55606b;border-color:#b5bec7;}
-.pop-ov .q{background:#fff4d6;color:#9a6a00;border-color:#d9a400;}
+.pop-ov .t{background:var(--ok-bg);color:var(--ok);border-color:var(--ok);}
+.pop-ov .x{background:var(--warn-bg);color:var(--warn);border-color:var(--warn);}
+.pop-ov .n{background:var(--panel2);color:var(--text-dim);border-color:var(--border2);}
+.pop-ov .q{background:var(--caution-bg);color:var(--caution);border-color:var(--caution);}
 #rawpop .pop-ov{padding:8px 12px 0;margin:0;}
 
 .pdfdrop{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--border2);border-radius:5px;padding:9px;font-size:12.5px;color:var(--text-dim);}
@@ -208,18 +221,13 @@ mark.rt{font-weight:800;border-radius:3px;padding:0 3px;color:#c99bff;background
 mark.rt.aw{outline:1px solid #b57bff;background:rgba(170,90,255,.1);}
 html[data-theme="light"] mark.rt{color:#6a1fc0;background:rgba(122,47,208,.13);}
 html[data-theme="light"] mark.rt.aw{outline-color:#7a2fd0;background:rgba(122,47,208,.05);}
-.pop-item mark.rt{color:#6a1fc0;background:#efe3ff;}
-.pop-item mark.rt.aw{outline:1px solid #7a2fd0;background:#f7f0ff;}
-.pop-ov .r{background:#efe3ff;color:#6a1fc0;border-color:#7a2fd0;}
+.pop-ov .r{background:rgba(170,90,255,.16);color:#c99bff;border-color:#b57bff;} html[data-theme="light"] .pop-ov .r{color:#6a1fc0;border-color:#7a2fd0;}
 mark.lx{font-weight:800;border-radius:3px;padding:0 4px;background:#c62828;color:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
 mark.lr{font-weight:800;padding:0;background:transparent;color:#ff9d4d;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}
-html[data-theme="light"] mark.lr,.pop-item mark.lr{color:#b34700;}
+html[data-theme="light"] mark.lr{color:#b34700;}
 mark.tw{font-weight:800;border-radius:3px;padding:0 3px;background:var(--caution-bg);color:var(--caution);outline:1px solid var(--caution);}
 mark.tw.on{background:var(--ok-bg);color:var(--ok);outline-color:var(--ok);}
 mark.tw.nf{background:var(--accent-bg);color:var(--accent);outline-color:var(--accent);}
-.pop-item mark.tw{background:#fff4d6;color:#7a5400;outline-color:#d9a400;}
-.pop-item mark.tw.on{background:#e3f6ea;color:#11793e;outline-color:#11793e;}
-.pop-item mark.tw.nf{background:#e4f1fb;color:#0066a1;outline-color:#0066a1;}
 #rawpop pre{margin:0;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12.5px/1.65 var(--mono);color:var(--text);}
 
 /* Flight Plan Check */
@@ -615,8 +623,8 @@ body.sb-off #rawpop{width:min(560px,calc(100vw - 32px));}
 <header>
   <div class="hex"></div>
   <div>
-    <h1><span>NOTAM</span> + Flight Area Visualizer<span class="ver">v11.4</span></h1>
-    <small>MULTI-NOTAM PLOTTER v11.4 — DISPATCH ROUTE × TIME-AWARE HIGHLIGHT · Made by Hyungjlee</small>
+    <h1><span>NOTAM</span> + Flight Area Visualizer<span class="ver">v11.6</span></h1>
+    <small>MULTI-NOTAM PLOTTER v11.6 — DISPATCH ROUTE × TIME-AWARE HIGHLIGHT · Made by Hyungjlee</small>
   </div>
   <div class="theme-sw" role="group" aria-label="화면 모드">
     <button data-m="auto" onclick="setThemeMode('auto')" title="OS 설정에 따라 자동 전환">자동</button>
@@ -820,6 +828,7 @@ NOTAM PACKAGE 1·2·3 원문을 통째로 붙여넣으면 PDF처럼 정리됩니
       <button class="lbtn" id="bt-dk" onclick="setTile('dk')">DARK</button>
       <button class="lbtn" id="bt-of" onclick="setTile('of')" title="인터넷 없이 표시되는 간이 지도 (Natural Earth 해안선·국경·도시·경위도선)">OFFLINE</button>
       <i class="br"></i>
+      <button class="lbtn" id="bt-rt" onclick="rtToggle()" title="NOTAM에 언급된 항로·웨이포인트를 경로 위에 강조 (켜기/끄기)">🟣 경로 언급</button>
       <button class="lbtn" id="bt-gps" onclick="gpsToggle()" title="이 기기의 현재 위치 표시">📍 현재 위치</button>
       <button class="lbtn" id="bt-fol" onclick="gpsFollow(!GPS.follow)" style="display:none" title="지도가 현재 위치를 따라감">따라가기</button>
       <button class="lbtn" id="bt-mk" onclick="mkOpen('mk')" title="이름과 좌표로 지도에 마커 표시">📌 마커</button>
@@ -907,7 +916,9 @@ function applyTheme(){
   document.querySelectorAll('.theme-sw button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
   applyFilter(curTile);
   if(typeof offStyle==='function'){offStyle();offUpdate();}
-  if(prev!==document.documentElement.dataset.theme&&(pNotams.length||pRoute.length))render(false);
+  if(prev!==document.documentElement.dataset.theme&&(pNotams.length||pRoute.length)){
+    const p=map._popup, keep=p&&p.isOpen(); render(false); if(keep&&!p.isOpen())p.openOn(map); // 열려 있던 팝업은 유지
+  }
 }
 if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if((document.documentElement.dataset.mode||'auto')==='auto')applyTheme();});
 
@@ -1589,7 +1600,7 @@ function buildRouteTokens(raw,d){
   if(cfp.routeStr)cfp.routeStr.replace(/\.+/g,' ').split(/\s+/).forEach(add);
   (d.route||[]).forEach(w=>add(w.name));
   (d.refile||[]).slice(0,-1).forEach(w=>add(w.name)); // 마지막은 공항
-  return{aw,wp};
+  return{aw,wp,rs:cfp.routeStr||''};
 }
 function setRouteTokens(t){
   pRouteTok=t||{aw:new Set(),wp:new Set()};
@@ -1785,7 +1796,7 @@ function showAt(latlng,source){
     return `<div class="pop-item" style="border-color:${PAL[i%PAL.length].stroke}">${catChip(n,'pcat')}<b>${n.id||'NOTAM #'+(i+1)}</b>${overlapBadges(n)}<pre>${hlRoute(markTw(esc(n.raw.replace(join,'$1-')),n,pFlight))}</pre></div>`;
   }).join('');
   const size=map.getSize(), w=Math.max(220,Math.min(600,size.x-80));
-  L.popup({minWidth:w,maxWidth:w,maxHeight:Math.max(180,size.y-120)}).setLatLng(latlng).setContent(html).openOn(map);
+  L.popup({className:'ap-pop',minWidth:w,maxWidth:w,maxHeight:Math.max(180,size.y-rtTop()-70),autoPanPaddingTopLeft:[20,rtTop()],autoPanPaddingBottomRight:[20,20]}).setLatLng(latlng).setContent(html).openOn(map);
 }
 map.on('click',e=>showAt(e.latlng));
 
@@ -1921,7 +1932,7 @@ function legendHtml(){
     ${pRefile.length?row(`<svg width="30" height="16" viewBox="0 0 30 16"><line x1="2" y1="8" x2="28" y2="8" stroke="${rfInk()}" stroke-width="3" stroke-dasharray="7 4"/></svg>`,'REFILE ROUTE',esc(rfTxt())):''}
     ${row(dot('#40c060'),'DEP')}${row(dot('#ff9040'),'ARR')}
     ${row(`<svg width="30" height="16" viewBox="0 0 30 16"><circle cx="7" cy="8" r="5.5" fill="#a46bff" stroke="#fff" stroke-width="2"/><rect x="14" y="3" width="15" height="10" rx="2" fill="none" stroke="#a46bff" stroke-width="1.5"/></svg>`,'PACK 1·2 공항 (DEP·ARR·ALT·ERA)','클릭하면 METAR·TAF·NOTAM 팝업 · ⚠숫자=비행시간 해당 NOTAM')}
-    ${row(`<svg width="30" height="16" viewBox="0 0 30 16"><rect x="1" y="2" width="28" height="12" rx="3" fill="rgba(170,90,255,.22)"/><text x="15" y="11.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#b57bff" font-family="monospace">WPT</text></svg>`,'AWY/WPT — 본문에 경로 항로·WPT 언급','목록·팝업 원문에서 보라색 강조')}
+    ${row(`<svg width="30" height="16" viewBox="0 0 30 16"><rect x="1" y="2" width="28" height="12" rx="3" fill="rgba(170,90,255,.22)"/><text x="15" y="11.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#b57bff" font-family="monospace">WPT</text></svg>`,'AWY/WPT — 본문에 경로 항로·WPT 언급','지도 경로 위 보라색 표시를 클릭하면 관련 NOTAM<br>⚠비행시간 해당 · ?확인 필요 · 점선·흰 바탕은 해당 없음'+(RT.lost.length?`<br>지도 위치를 못 찾음: ${esc(RT.lost.join(' '))}`:''))}
     ${row('<mark class="lx" style="font-size:9px;flex:none">CLSD</mark>','사용 불가·금지 문구','CLSD, U/S, NOT AVBL, PROHIBITED 등')}
     ${row('<mark class="lr" style="font-size:9px;flex:none">LIMITED</mark>','제한·주의 문구','RESTRICTED, CAUTION, WIP, OBST 등')}
     <div class="lnote">구역 색은 NOTAM별 구분색입니다 (왼쪽 목록 카드 색과 동일). 목록 카드 왼쪽 띠는 초록=시간, 빨강=경로, 주황=둘 다.</div>`;
@@ -2498,7 +2509,7 @@ function render(fitBounds){
   });
   if(pRefile.length) drawRefile(pRefile); // 정상 경로가 위에 오도록 먼저 그림
   if(pRoute.length) drawRoute(pRoute);
-  renderCards(pNotams,hl);
+  renderCards(pNotams,hl); rtDraw();
   const lg=document.getElementById('legend'); lg.style.display=(pRoute.length||anyHl)?'flex':'none'; lg.innerHTML=legendHtml(); try{const lm=localStorage.getItem('legendMin');lg.classList.toggle('min',lm===null?matchMedia('(pointer:coarse)').matches:lm==='1');}catch{}
   if(fitBounds) fitAll();
   if(blinkIdx!==null) startBlink();
@@ -4026,6 +4037,118 @@ $m('at').addEventListener('paste',e=>{
 });
 mkShow(); mkDraw(); $m('an').value=arNextName(); arRows(); arDraw();
 
+// ── 지도 경로 위 강조: NOTAM에 언급된 항로·웨이포인트 → 클릭하면 관련 NOTAM ─────────────
+map.createPane('rtLine');map.getPane('rtLine').style.zIndex=410;  // 경로선 위
+map.createPane('rtPane');map.getPane('rtPane').style.zIndex=635;  // 웨이포인트 이름 위, 공항 마커 아래
+const rtLayer=L.layerGroup().addTo(map);
+const RT={on:true,idx:new Map(),seg:new Map(),lost:[],ll:null};
+try{RT.on=localStorage.getItem('rtOn')!=='0';}catch(e){}
+// "KARBU-LANAT" · "LANAT TO SAMON" · "BTN KARBU AND LANAT"처럼 경로 위 두 지점 사이를 말한 구간 (방향 무관) → [{k,a,b}]
+function rtSegs(text){
+  const wp=[...pRouteTok.wp]; if(wp.length<2)return[];
+  const W='('+wp.sort((a,b)=>b.length-a.length).join('|')+')', out=new Map(), t=String(text).toUpperCase();
+  const re=new RegExp(`(?<![A-Z0-9/])${W}(?=(?:\\s*[-–~]\\s*|\\s+TO\\s+)${W}(?![A-Z0-9]))|\\b(?:BTN|BETWEEN)\\s+${W}\\s+AND\\s+${W}(?![A-Z0-9])`,'g');
+  for(const m of t.matchAll(re)){
+    const i=pRoute.findIndex(w=>w.name===(m[1]||m[3])), j=pRoute.findIndex(w=>w.name===(m[2]||m[4])); if(i<0||j<0||i===j)continue;
+    const a=Math.min(i,j), b=Math.max(i,j), k=pRoute[a].name+'-'+pRoute[b].name; out.set(k,{k,a,b});
+  }
+  return[...out.values()];
+}
+// 언급된 이름 → NOTAM 목록. PACK 1·2·3을 모두 보고, 같은 NOTAM은 한 번만 (패키지 없이 붙여넣은 글은 왼쪽 목록 사용)
+function rtIndex(){
+  const ix=new Map(), seen=new Set();
+  const put=(n,src,win)=>{
+    const ks=routeMentions(n.raw), id=notamKey(n.raw.split('\n')[0]); if(!ks.length||seen.has(id))return; seen.add(id);
+    const o={n,src,win,r:eraStatus(n,win)}; rtSegs(n.raw).forEach(g=>{RT.seg.set(g.k,g);ks.push(g.k);});
+    ks.forEach(k=>{if(!ix.has(k))ix.set(k,[]);ix.get(k).push(o);});
+  };
+  (pkgFir||[]).forEach(a=>a.items.forEach(n=>put(n,`PACK 3 · ${a.icao}`,firWindow())));
+  pNotams.forEach(n=>put(n,'NOTAM 목록',firWindow()));
+  (pkgApn||[]).forEach(a=>a.items.forEach(n=>put(n,`PACK 1 · ${a.icao}`,apnWindow(a.tag))));
+  (pkgEra||[]).forEach(a=>a.items.forEach(n=>put(n,`PACK 2 · ${a.icao}`,eraWindow())));
+  return ix;
+}
+// 항로 → pRoute의 [시작,끝] 구간. 항로 문자열에서 바로 앞뒤 지점을 못 찾으면 가장 가까운 지점까지로 잡고 ap(추정)로 표시
+function rtSpans(){
+  const out=new Map(), key=x=>wpKey(x,pRoute), N=pRoute.map(w=>key(w.name)); let from=0;
+  const T=(pRouteTok.rs||'').toUpperCase().replace(/\.+/g,' ').split(/\s+/).map(t=>t.replace(/\/[NKM]\d{3,4}[FAMS]\d{3,4}$/,'')).filter(t=>t&&t!=='DCT');
+  const P=T.map((t,i)=>{
+    if(isAirway(t))return null;
+    const p=i===0&&t===pRouteInfo.dep?0:i===T.length-1&&t===pRouteInfo.arr?N.length-1:N.indexOf(key(t),from);
+    if(p>=0)from=p; return p;
+  });
+  T.forEach((t,i)=>{
+    if(P[i]!==null)return;
+    let a=i-1,b=i+1; while(a>=0&&!(P[a]>=0&&P[a]!==null))a--; while(b<T.length&&!(P[b]>=0&&P[b]!==null))b++;
+    if(a<0||b>=T.length||P[b]<=P[a])return;
+    const s={a:P[a],b:P[b],ap:a!==i-1||b!==i+1}, L0=out.get(t)||[], z=L0[L0.length-1];
+    if(z&&z.b===s.a){z.b=s.b;z.ap=z.ap||s.ap;}else L0.push(s);
+    out.set(t,L0);
+  });
+  return out;
+}
+const rtCnt=k=>{const c={yes:0,na:0,no:0};(RT.idx.get(k)||[]).forEach(o=>c[o.r.st]++);return c;};
+function rtDraw(){
+  rtLayer.clearLayers(); RT.lost=[]; RT.idx=new Map(); RT.seg=new Map();
+  const bt=document.getElementById('bt-rt'); bt.classList.toggle('act',RT.on); bt.textContent='🟣 경로 언급';
+  if(!RT.on||!pRoute.length||!pRouteRe)return;
+  RT.idx=rtIndex(); RT.sp=rtSpans(); RT.seg.forEach((g,k)=>RT.sp.set(k,[g])); const sp=RT.sp, tags=[]; bt.textContent+=` ${new Set([...RT.idx.values()].flat()).size}건`;
+  const add=(l,k,at)=>{l.on('click',e=>{L.DomEvent.stopPropagation(e);rtPop(k,at||e.latlng);});rtLayer.addLayer(l);};
+  for(const k of [...RT.idx.keys()].sort((a,b)=>RT.seg.has(a)-RT.seg.has(b))){ // 구간 띠가 항로 띠보다 위에 오게
+    const c=rtCnt(k), off=!c.yes&&!c.na, n=c.yes?`⚠${c.yes}`:c.na?`?${c.na}`:c.no;
+    const html=(cls,dot)=>`<div class="rtm ${cls}${off?' no':''}">${dot}<span>${esc(k)}<em>${n}</em></span></div>`;
+    const tip=x=>`<b class="tt-s">${esc(k)}</b> ${x}<br>NOTAM 해당 ${c.yes} · 확인 ${c.na} · 해당 없음 ${c.no} · 클릭: 내용 보기`;
+    const mark=(ll,cls,dot,an,t)=>{const m=L.marker(ll,{pane:'rtPane',riseOnHover:true,keyboard:false,icon:L.divIcon({className:'',iconSize:null,iconAnchor:an,html:html(cls,dot)})});
+      m.bindTooltip(tip(t),{className:'dtt',direction:'top',offset:[0,-10]});add(m,k,m.getLatLng());};
+    if(pRouteTok.aw.has(k)||RT.seg.has(k)){
+      const S=sp.get(k); if(!S){RT.lost.push(k);continue;}
+      for(const s of S){
+        const W=pRoute.slice(s.a,s.b+1), ll=W.map(w=>[w.lat,w.lon]), t=`${esc(W[0].name)} → ${esc(W[W.length-1].name)}${s.ap?' (구간 추정)':''}`;
+        rtLayer.addLayer(L.polyline(ll,{pane:'rtLine',color:'#9a4dff',weight:off?6:11,opacity:off?.35:.5,dashArray:off?'2 9':null,interactive:false}));
+        const hit=L.polyline(ll,{pane:'rtLine',color:'#000',weight:20,opacity:0}); hit.bindTooltip(tip(t),{sticky:true,className:'dtt'}); add(hit,k);
+        let j=0,d=-1; for(let i=0;i<W.length-1;i++){const x=haversineNM(W[i],W[i+1]);if(x>d){d=x;j=i;}} // 이름표는 가장 긴 구간의 가운데
+        tags.push({j:s.a+j,off,f:y=>mark([(W[j].lat+W[j+1].lat)/2,(W[j].lon+W[j+1].lon)/2],'aw','',[0,y],t)});
+      }
+    }else{
+      const w=pRoute.find(w=>w.name===k)||pRefile.find(w=>w.name===k); if(!w){RT.lost.push(k);continue;}
+      mark([w.lat,w.lon],'','<i></i>',[8.5,8.5],pRoute.includes(w)?'웨이포인트':'웨이포인트 (REFILE)');
+    }
+  }
+  // 항로·구간 이름표는 선 위쪽에, 자리가 같으면 위로 쌓음 (비행시간 해당이 선에 가깝게)
+  const used={}; tags.sort((a,b)=>a.off-b.off).forEach(q=>{const n=used[q.j]=(used[q.j]||0)+1;q.f(-2+21*n);});
+}
+function rtToggle(){
+  RT.on=!RT.on; try{localStorage.setItem('rtOn',RT.on?'1':'0');}catch(e){}
+  if(RT.pop){map.closePopup(RT.pop);} rtDraw(); const lg=document.getElementById('legend'); if(lg.style.display!=='none')lg.innerHTML=legendHtml();
+}
+const rtTop=()=>{const a=document.getElementById('bt-rt').getBoundingClientRect(),b=map.getContainer().getBoundingClientRect();return Math.max(20,a.bottom-b.top+10);}; // 팝업이 위쪽 버튼에 가리지 않게
+function rtPop(k,ll){
+  if(MK.pick){mkPicked(L.latLng(ll));return;}
+  const A=RT.idx.get(k); if(!A)return;
+  const ord={yes:0,na:1,no:2}, lbl={yes:'비행시간 해당',no:'해당 없음',na:'확인 필요'}, aw=pRouteTok.aw.has(k), sg=RT.seg.get(k), c=rtCnt(k);
+  const rows=A.map((o,i)=>({...o,i})).sort((x,y)=>ord[x.r.st]-ord[y.r.st]||x.i-y.i), me=new RegExp(`<mark class="rt (aw|wp)"([^>]*)>(${k.replace('-','|')})</mark>`,'g');
+  const card=({n,r,src,win})=>{
+    const id=notamKey(n.raw.split('\n')[0]), z=pNotams.findIndex(p=>p.type!=='UNKNOWN'&&p.coords.length&&notamKey(p.raw.split('\n')[0])===id);
+    return`<div class="ec ${ecCls(n,r)}">
+      <div class="ec-hd"><span class="sec">${esc(src)}${n.sec?' · '+esc(n.sec):''}</span><span class="ec-id">${esc(n.id||'NOTAM')}</span><span class="st ${ecCls(n,r)}">${stTxt(n,r,lbl)}</span>${z>=0?`<button class="pv-go" onclick="map.closePopup();firGo(${z})" title="이 NOTAM의 구역으로 이동">구역 보기</button>`:''}${pvBtn(n)}</div>
+      <div class="ec-meta"><span>유효 ${esc(n.eff||'—')}</span>${n.dText?`<span>D) ${esc(n.dText)}</span>`:''}<span class="why ${ecCls(n,r)}">→ ${esc(r.why)}</span><span>✈ 경로 언급 ${rtChips(routeMentions(n.raw))}</span></div>
+      ${cdrHtml(n,win)}<pre>${hlRoute(markTw(esc(n.raw.split('\n').slice(1).join('\n').trim()||n.raw),n,win))}</pre></div>`.replace(me,'<mark class="rt $1 me"$2>$3</mark>');};
+  const act=rows.filter(x=>x.r.st!=='no'), no=rows.filter(x=>x.r.st==='no');
+  const S=aw?(rtSpans().get(k)||[]).map(s=>`${pRoute[s.a].name} → ${pRoute[s.b].name}${s.ap?' (구간 추정)':''}`).join(', '):sg?'비행경로 구간':'비행경로 웨이포인트';
+  RT.ll=L.latLng(ll); const zn=pNotams.filter((n,i)=>!hidden.has(i)&&n.type!=='UNKNOWN'&&n.coords.length&&hitNotam(n,RT.ll)).length;
+  // 같은 경로 위에 겹친 항로·구간·지점으로 바로 이동
+  const R=k=>RT.sp.get(k)||(i=>i<0?[]:[{a:i,b:i}])(pRoute.findIndex(w=>w.name===k)), me0=R(k);
+  const ov=[...RT.idx.keys()].filter(x=>x!==k&&(RT.sp.has(x)||RT.sp.has(k))&&R(x).some(p=>me0.some(q=>p.a===p.b||q.a===q.b?p.a<=q.b&&q.a<=p.b:p.a<q.b&&q.a<p.b)));
+  const ovH=ov.length?`<div class="rt-ov">겹치는 표시 ${ov.map(x=>{const q=rtCnt(x);return`<button onclick="rtPop('${x}',RT.ll)">${x} ${q.yes?'⚠'+q.yes:q.na?'?'+q.na:q.no}</button>`;}).join('')}</div>`:'';
+  const size=map.getSize(), wd=Math.min(560,size.x-60);
+  const html=`<div class="aph"><span class="rl rt">${aw?'AWY':sg?'구간':'WPT'}</span><h3>${esc(k)}</h3><span class="nm">${esc(S)}</span></div>${ovH}
+  <div class="apb"><div><h4>📋 언급된 NOTAM <span class="cnt y">해당 ${c.yes}</span><span class="cnt q">확인 ${c.na}</span><span class="cnt n">해당 없음 ${c.no}</span>${zn?`<button onclick="showAt(RT.ll)" title="이 위치를 포함하는 NOTAM 구역">이 위치의 구역 ${zn}건</button>`:''}</h4>
+    ${act.length?`<div class="grid">${act.map(card).join('')}</div>`:'<div class="empty">비행시간에 해당하는 NOTAM 없음</div>'}
+    ${no.length?`<details${act.length?'':' open'}><summary>해당 없음 ${no.length}건 보기</summary><div class="grid">${no.map(card).join('')}</div></details>`:''}</div></div>`;
+  RT.pop=L.popup({className:'ap-pop',minWidth:wd,maxWidth:wd,autoPanPaddingTopLeft:[20,rtTop()],autoPanPaddingBottomRight:[20,20],offset:[0,-4]}).setLatLng(ll).setContent(html).openOn(map);
+}
+['era-mg','apn-mode','apn-mg','fir-mg'].forEach(id=>document.getElementById(id).addEventListener('change',rtDraw)); // 판정 설정이 바뀌면 개수 갱신
+
 // ── 지도 공항 마커: NOTAM PACKAGE 1(DEP/DEST/ALTN) · 2(ERA) 공항 → 클릭 시 METAR·TAF·NOTAM 팝업 ──
 map.createPane('apPane');map.getPane('apPane').style.zIndex=640;
 const apLayer=L.layerGroup().addTo(map);
@@ -4102,7 +4225,7 @@ function openApPop(a){
   if(MK.pick){mkPicked(a.pos);return;}
   const size=map.getSize(), wd=Math.min(560,size.x-60);
   apPopOpen=a.icao;
-  const pop=L.popup({className:'ap-pop',minWidth:wd,maxWidth:wd,autoPanPadding:[20,20],offset:[0,-4]}).setLatLng([a.pos.lat,a.pos.lon]).setContent(apPopHtml(a)).openOn(map);
+  const pop=L.popup({className:'ap-pop',minWidth:wd,maxWidth:wd,autoPanPaddingTopLeft:[20,rtTop()],autoPanPaddingBottomRight:[20,20],offset:[0,-4]}).setLatLng([a.pos.lat,a.pos.lon]).setContent(apPopHtml(a)).openOn(map);
   pop.on('remove',()=>{if(apPopOpen===a.icao)apPopOpen=null;});
   apPopLive(a.icao,false);
 }
@@ -5051,7 +5174,7 @@ function setPlan(p){
 function resetPkg(){
   pvReset();
   rwnClose(); rwSel={}; rwCtx={};
-  pkgStore=null; pkgCat=new Map(); pkgEra=null; pkgApn=null; pkgFir=null; pkgWx=null; wxLive={}; apList=[]; apLayer.clearLayers(); map.closePopup();
+  pkgStore=null; pkgCat=new Map(); pkgEra=null; pkgApn=null; pkgFir=null; pkgWx=null; wxLive={}; apList=[]; apLayer.clearLayers(); rtLayer.clearLayers(); map.closePopup();
   ['wx-btn','era-btn','apn-btn','fir-btn'].forEach(id=>{const b=document.getElementById(id);b.disabled=true;b.title='PDF를 열거나 원문을 붙여넣으세요';});
 }
 // PACK 1·2·3과 기상을 해석해 버튼·지도 공항에 연결 (PDF·붙여넣기 공통). every: 없는 항목의 버튼도 켬
@@ -5066,6 +5189,7 @@ function loadPacks(all,every){
   btn('wx-btn',true,pkgWx?'TAF/METAR '+[...new Set(pkgWx.map(r=>r.icao))].length+'개 공항 + 실시간 조회':'WEATHER BRIEFING 없음 — 실시간 조회 가능');
   pkgFir=parseFir(all);
   btn('fir-btn',pkgFir&&pkgFir.length,pkgFir&&pkgFir.length?'FIR: '+pkgFir.map(a=>a.icao+' '+a.items.length+'건').join(' · '):'NOTAM PACKAGE 3 FIR 없음');
+  rtDraw();
 }
 // 붙여넣은 글에서 "COPY OF ATS FPL"만 따로 떼어 Flight Plan Check에 사용
 function pastePlan(all){
